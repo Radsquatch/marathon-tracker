@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#141715">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>St. George Marathon Rebuild Tracker</title>
+  <style>
+    :root {
+      /* Tactical Palette: Gunmetal, Flat Dark Earth (FDE), Olive Drab (OD) */
+      --bg-canvas: #131614;
+      --bg-surface: #1b1f1c;
+      --bg-elevated: #222724;
+      --bg-input: #171a18;
+      --bg-hover: #292f2b;
+
+      --border-subtle: #2d332f;
+      --border-strong: #3d4540;
+
+      --text-primary: #e5e1d6;
+      --text-secondary: #a8a395;
+      --text-muted: #767368;
+
+      /* Flat Dark Earth */
+      --fde: #a48a64;
+      --fde-bright: #bda37c;
+      --fde-dim: #756145;
+      --fde-bg: rgba(164, 138, 100, 0.14);
+      --fde-border: rgba(164, 138, 100, 0.42);
+
+      /* Olive Drab */
+      --od: #677d56;
+      --od-bright: #7f976c;
+      --od-dim: #46563a;
+      --od-bg: rgba(103, 125, 86, 0.16);
+      --od-border: rgba(103, 125, 86, 0.48);
+
+      /* Muted Clay / Rust (subdued high-pain & danger tone, no bright red) */
+      --rust: #a35d4f;
+      --rust-bright: #ba7364;
+      --rust-bg: rgba(163, 93, 79, 0.16);
+      --rust-border: rgba(163, 93, 79, 0.46);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --nav-height: 66px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 20px);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--fde);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(19, 22, 20, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--fde-border);
+      display: grid;
+      place-items: center;
+      color: var(--fde-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 2px 0 0;
+    }
+
+    .header-countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      font-size: 0.78rem;
+      color: var(--fde-bright);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    /* Main Container */
+    .app-main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px 14px 20px;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .home-top-grid,
+    .home-split-grid,
+    .trend-desktop-split {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 3px 0 0;
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .badge-od {
+      background: var(--od-bg);
+      border-color: var(--od-border);
+      color: var(--od-bright);
+    }
+
+    .badge-fde {
+      background: var(--fde-bg);
+      border-color: var(--fde-border);
+      color: var(--fde-bright);
+    }
+
+    .badge-rust {
+      background: var(--rust-bg);
+      border-color: var(--rust-border);
+      color: var(--rust-bright);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Check-in Form Sections */
+    .checkin-section {
+      margin-bottom: 16px;
+    }
+
+    .checkin-section:last-of-type {
+      margin-bottom: 18px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Pain 0-10 Tap Row */
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .pain-btn {
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .pain-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pain-btn[data-tier="low"] {
+      border-bottom: 3px solid var(--od-dim);
+    }
+
+    .pain-btn[data-tier="mid"] {
+      border-bottom: 3px solid var(--fde-dim);
+    }
+
+    .pain-btn[data-tier="high"] {
+      border-bottom: 3px solid var(--rust);
+    }
+
+    .pain-btn.selected[data-tier="low"] {
+      background: var(--od-dim);
+      border-color: var(--od-bright);
+      color: #f3f1ea;
+    }
+
+    .pain-btn.selected[data-tier="mid"] {
+      background: var(--fde-dim);
+      border-color: var(--fde-bright);
+      color: #f6f2e8;
+    }
+
+    .pain-btn.selected[data-tier="high"] {
+      background: #6c3d33;
+      border-color: var(--rust-bright);
+      color: #f6eeec;
+    }
+
+    .pain-scale-caption {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Choice Chips / Tap Buttons */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .choice-btn {
+      min-height: 46px;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.15;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .choice-btn.selected {
+      background: var(--fde-bg);
+      border-color: var(--fde-bright);
+      color: var(--fde-bright);
+    }
+
+    .choice-btn.selected-od {
+      background: var(--od-bg);
+      border-color: var(--od-bright);
+      color: var(--od-bright);
+    }
+
+    /* Big House Day Toggle */
+    .toggle-row {
+      margin-top: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .toggle-row.active {
+      background: var(--fde-bg);
+      border-color: var(--fde-border);
+    }
+
+    .toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .toggle-desc {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .switch-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .toggle-row.active .switch-track {
+      background: var(--fde-dim);
+      border-color: var(--fde-bright);
+    }
+
+    .toggle-row.active .switch-thumb {
+      transform: translateX(20px);
+      background: #f3efe6;
+    }
+
+    /* Two-column yes/no */
+    .binary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Shoe Selector Pills */
+    .shoe-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .shoe-chip {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .shoe-chip.selected {
+      background: var(--fde-bg);
+      border-color: var(--fde-bright);
+      color: var(--fde-bright);
+    }
+
+    /* Inputs */
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn {
+      min-height: 48px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--od-dim);
+      border: 1px solid var(--od-bright);
+      color: #f2f0e8;
+    }
+
+    .btn-primary:hover {
+      background: var(--od);
+    }
+
+    .btn-fde {
+      background: var(--fde-dim);
+      border: 1px solid var(--fde-bright);
+      color: #f6f2e8;
+    }
+
+    .btn-fde:hover {
+      background: #87704f;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-danger {
+      background: var(--rust-bg);
+      border: 1px solid var(--rust-border);
+      color: var(--rust-bright);
+    }
+
+    .btn-danger:hover {
+      background: rgba(163, 93, 79, 0.28);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+    }
+
+    /* Countdown Card */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .stat-value.fde {
+      color: var(--fde-bright);
+    }
+
+    .stat-value.od {
+      color: var(--od-bright);
+    }
+
+    .stat-value.rust {
+      color: var(--rust-bright);
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Weekly Summary Metrics */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .summary-grid .stat-value {
+      font-size: 1.4rem;
+    }
+
+    .phase-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .phase-text {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .phase-text strong {
+      color: var(--text-primary);
+    }
+
+    /* Trend Chart */
+    .range-tabs {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .range-btn {
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .range-btn.active {
+      background: var(--bg-elevated);
+      color: var(--fde-bright);
+      box-shadow: inset 0 0 0 1px var(--fde-border);
+    }
+
+    .readiness-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+
+    .readiness-reason {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .chart-wrap {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 8px 6px;
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 0 4px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .chart-inspect {
+      margin-top: 10px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .rule-callout {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Home Trend Card visibility: hidden on mobile (dedicated Trend tab), visible on desktop side-by-side */
+    .home-trend-card {
+      display: none;
+    }
+
+    /* Log List */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .log-item:hover {
+      border-color: var(--fde-border);
+      background: var(--bg-hover);
+    }
+
+    .pain-pill {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+    }
+
+    .pain-pill .score {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .pain-pill .lbl {
+      font-size: 0.58rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .pain-pill.tier-low {
+      background: var(--od-bg);
+      border-color: var(--od-border);
+      color: var(--od-bright);
+    }
+
+    .pain-pill.tier-mid {
+      background: var(--fde-bg);
+      border-color: var(--fde-border);
+      color: var(--fde-bright);
+    }
+
+    .pain-pill.tier-high {
+      background: var(--rust-bg);
+      border-color: var(--rust-border);
+      color: var(--rust-bright);
+    }
+
+    .log-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .log-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .log-date {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .log-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-tag {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .meta-tag.od {
+      color: var(--od-bright);
+      border-color: var(--od-border);
+      background: var(--od-bg);
+    }
+
+    .meta-tag.fde {
+      color: var(--fde-bright);
+      border-color: var(--fde-border);
+      background: var(--fde-bg);
+    }
+
+    .log-note {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-chevron {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Shoes Matrix */
+    .shoe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shoe-row {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shoe-row-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shoe-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .shoe-notes {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin: 2px 0 0;
+    }
+
+    .shoe-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .shoe-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .shoe-metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .shoe-metric-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .add-shoe-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Data / Never-Lose-It Kit */
+    .data-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .data-action-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .data-action-card h3 {
+      margin: 0;
+      font-size: 0.94rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+
+    .data-action-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .storage-meta-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      background: var(--bg-input);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+    }
+
+    /* Bottom Mobile Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(21, 25, 22, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-subtle);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      height: var(--nav-height);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      position: relative;
+      transition: color 0.12s ease;
+    }
+
+    .nav-tab.active {
+      color: var(--fde-bright);
+    }
+
+    .nav-tab.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 2px;
+      background: var(--fde-bright);
+      border-radius: 0 0 2px 2px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 12, 11, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + var(--safe-bottom) + 14px);
+      transform: translateX(-50%) translateY(16px);
+      z-index: 120;
+      background: var(--bg-elevated);
+      border: 1px solid var(--od-border);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.warn {
+      border-color: var(--fde-border);
+    }
+
+    .toast.error {
+      border-color: var(--rust-border);
+    }
+
+    /* Responsive Desktop Layout (>= 900px) */
+    @media (min-width: 900px) {
+      html {
+        font-size: 16px;
+      }
+
+      body {
+        padding-bottom: 40px;
+      }
+
+      .header-inner {
+        max-width: 1100px;
+        padding: 14px 24px;
+      }
+
+      .brand-title {
+        font-size: 1.08rem;
+      }
+
+      .header-countdown-pill {
+        display: none;
+      }
+
+      .desktop-nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .desktop-nav-btn {
+        padding: 8px 14px;
+        border-radius: var(--radius-md);
+        font-size: 0.84rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        border: 1px solid transparent;
+        transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+
+      .desktop-nav-btn:hover {
+        color: var(--text-primary);
+        background: var(--bg-elevated);
+      }
+
+      .desktop-nav-btn.active {
+        color: var(--fde-bright);
+        background: var(--fde-bg);
+        border-color: var(--fde-border);
+      }
+
+      .bottom-nav {
+        display: none;
+      }
+
+      .app-main {
+        max-width: 1100px;
+        padding: 24px;
+      }
+
+      .view {
+        gap: 20px;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      .card-title {
+        font-size: 1.02rem;
+      }
+
+      .pain-grid {
+        grid-template-columns: repeat(11, 1fr);
+        gap: 8px;
+      }
+
+      .pain-btn {
+        min-height: 52px;
+        font-size: 1.12rem;
+      }
+
+      /* Home desktop layout: Check-in + Countdown top, Trend Chart & Weekly Summary side by side */
+      .home-top-grid {
+        display: grid;
+        grid-template-columns: 2.15fr 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .home-split-grid {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .home-trend-card {
+        display: block;
+      }
+
+      .trend-desktop-split {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      .countdown-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .stat-value {
+        font-size: 1.9rem;
+      }
+
+      .summary-grid .stat-value {
+        font-size: 1.65rem;
+      }
+
+      .data-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .add-shoe-form {
+        display: grid;
+        grid-template-columns: 1.3fr 1.2fr auto;
+        align-items: end;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+      }
+
+      .toast {
+        bottom: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19l6-11 4 7 3-4 5 8H3z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">St. George Marathon</h1>
+          <p class="brand-sub">Rebuild Tracker · Oct 2, 2027</p>
+        </div>
+      </div>
+
+      <div class="header-countdown-pill mono" id="headerCountdownPill" aria-label="Days until race day">
+        --d to go
+      </div>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <button type="button" class="desktop-nav-btn active" data-nav="home">Home</button>
+        <button type="button" class="desktop-nav-btn" data-nav="trend">Trend</button>
+        <button type="button" class="desktop-nav-btn" data-nav="log">Log</button>
+        <button type="button" class="desktop-nav-btn" data-nav="shoes">Shoes</button>
+        <button type="button" class="desktop-nav-btn" data-nav="data">Data</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- HOME VIEW -->
+    <section class="view active" id="view-home" aria-label="Home">
+      <div class="home-top-grid">
+        <!-- Daily Check-In Card -->
+        <div class="card" id="checkinCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Daily Check-In</h2>
+              <p class="card-subtitle" id="checkinDateLabel">Today</p>
+            </div>
+            <span class="badge" id="checkinStatusBadge">Not logged yet</span>
+          </div>
+
+          <div class="checkin-section">
+            <div class="field-label-row">
+              <span class="field-label">Morning First-Step Pain</span>
+              <span class="field-hint">0 = none · 3 = gate · 10 = severe</span>
+            </div>
+            <div class="pain-grid" id="painGrid" role="group" aria-label="Morning first-step pain score 0 to 10"></div>
+          </div>
+
+          <div class="checkin-section">
+            <div class="field-label-row">
+              <span class="field-label">Walk Done Today</span>
+              <span class="field-hint" id="walkSelectionHint">Select duration</span>
+            </div>
+            <div class="choice-grid" id="walkGrid" role="group" aria-label="Walk duration"></div>
+            <button type="button" class="toggle-row" id="bigHouseToggle" aria-pressed="false">
+              <span class="toggle-text">
+                <span class="toggle-title">Big house day counts</span>
+                <span class="toggle-desc">Heavy on-feet day replaces today's walk</span>
+              </span>
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </button>
+          </div>
+
+          <div class="checkin-section">
+            <div class="field-label-row">
+              <span class="field-label">Plantar-Fascia &amp; Calf Stretches</span>
+              <span class="field-hint">Daily baseline</span>
+            </div>
+            <div class="binary-grid" id="stretchGrid" role="group" aria-label="Stretches done">
+              <button type="button" class="choice-btn" data-stretch="true" aria-pressed="false">Yes — Stretched</button>
+              <button type="button" class="choice-btn" data-stretch="false" aria-pressed="false">No</button>
+            </div>
+          </div>
+
+          <div class="checkin-section">
+            <div class="field-label-row">
+              <span class="field-label">Shoes Worn</span>
+              <span class="field-hint">Tap to select (tap again to clear)</span>
+            </div>
+            <div class="shoe-picker" id="shoePicker" role="group" aria-label="Shoes worn for walk"></div>
+          </div>
+
+          <div class="checkin-section">
+            <div class="field-label-row">
+              <label class="field-label" for="checkinNote">Optional Note</label>
+              <span class="field-hint">Optional — leave blank for 10s log</span>
+            </div>
+            <input type="text" id="checkinNote" class="text-input" maxlength="160" placeholder="e.g., Left heel stiff first 3 steps, loosened after warm shower">
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="saveCheckinBtn">Save Check-In</button>
+        </div>
+
+        <!-- Race Countdown Card -->
+        <div class="card" id="countdownCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Race Countdown</h2>
+              <p class="card-subtitle">Saturday, October 2, 2027</p>
+            </div>
+            <span class="badge badge-fde">2015 → 2027</span>
+          </div>
+
+          <div class="countdown-grid">
+            <div class="stat-box">
+              <div class="stat-value fde" id="countdownDays">--</div>
+              <div class="stat-label">Days Remaining</div>
+              <div class="stat-sub" id="countdownDateSub">Until race morning</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="countdownWeeks">--</div>
+              <div class="stat-label">Weeks to Build</div>
+              <div class="stat-sub" id="countdownWeeksSub">-- weeks, -- days</div>
+            </div>
+          </div>
+
+          <div class="phase-strip">
+            <div class="phase-text">
+              <strong>Current Phase:</strong> Daily stretches &amp; easy 15–20 min walks. No running yet — bilateral plantar fasciitis sets the pace.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Home Lower Split: Desktop puts Trend Chart & Weekly Summary Side by Side -->
+      <div class="home-split-grid">
+        <!-- Inline Trend Chart (shown on desktop >=900px side-by-side with weekly summary) -->
+        <div class="card home-trend-card" id="homeTrendCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Morning Pain Trend</h2>
+              <p class="card-subtitle">Gate rule: full week avg ≤ 3.0 &amp; not creeping up</p>
+            </div>
+            <div class="range-tabs" data-range-group="home" role="group" aria-label="Chart time range">
+              <button type="button" class="range-btn active" data-range="30">30d</button>
+              <button type="button" class="range-btn" data-range="90">90d</button>
+              <button type="button" class="range-btn" data-range="all">All</button>
+            </div>
+          </div>
+          <div id="homeTrendContainer"></div>
+        </div>
+
+        <!-- This Week's Summary Card -->
+        <div class="card" id="homeSummaryCard">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">This Week's Summary</h2>
+              <p class="card-subtitle" id="weekWindowLabel">Last 7 days</p>
+            </div>
+            <span class="badge" id="homeReadinessBadge">Hold steady</span>
+          </div>
+
+          <div class="summary-grid">
+            <div class="stat-box">
+              <div class="stat-value" id="weekWalksVal">0</div>
+              <div class="stat-label">Walks Done</div>
+              <div class="stat-sub" id="weekWalksSub">of 7 days</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="weekStretchVal">0</div>
+              <div class="stat-label">Stretch Days</div>
+              <div class="stat-sub" id="weekStretchSub">of 0 logged</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="weekPainVal">—</div>
+              <div class="stat-label">Avg Pain</div>
+              <div class="stat-sub" id="weekPainSub">Target ≤ 3.0</div>
+            </div>
+          </div>
+
+          <div class="phase-strip">
+            <div class="phase-text" id="homeReadinessDetail">Log 7 consecutive days to evaluate readiness to add walk time.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TREND VIEW -->
+    <section class="view" id="view-trend" aria-label="Trend">
+      <div class="trend-desktop-split">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Morning Pain Trend</h2>
+              <p class="card-subtitle">First-step pain score (0–10) vs. 3.0 progression gate</p>
+            </div>
+            <div class="range-tabs" data-range-group="trend" role="group" aria-label="Chart time range">
+              <button type="button" class="range-btn active" data-range="30">30d</button>
+              <button type="button" class="range-btn" data-range="90">90d</button>
+              <button type="button" class="range-btn" data-range="all">All</button>
+            </div>
+          </div>
+          <div id="mainTrendContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Weekly Gate Check</h2>
+              <p class="card-subtitle">Last 7 calendar days</p>
+            </div>
+            <span class="badge" id="trendReadinessBadge">Hold steady</span>
+          </div>
+
+          <div class="summary-grid">
+            <div class="stat-box">
+              <div class="stat-value" id="trendWalksVal">0</div>
+              <div class="stat-label">Walks Done</div>
+              <div class="stat-sub" id="trendWalksSub">of 7 days</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="trendStretchVal">0</div>
+              <div class="stat-label">Stretch Days</div>
+              <div class="stat-sub" id="trendStretchSub">of 0 logged</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="trendPainVal">—</div>
+              <div class="stat-label">7-Day Avg</div>
+              <div class="stat-sub" id="trendPainSub">Target ≤ 3.0</div>
+            </div>
+          </div>
+
+          <div class="phase-strip">
+            <div class="phase-text" id="trendGateExplanation"></div>
+          </div>
+
+          <div class="rule-callout">
+            <strong>Progression rule:</strong> Only increase walk duration after a full 7-day week with average morning first-step pain at <strong>3.0 or below</strong> and <strong>not creeping upward</strong> across the week.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOG VIEW -->
+    <section class="view" id="view-log" aria-label="Log">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Check-In Log</h2>
+            <p class="card-subtitle" id="logCountSubtitle">0 entries recorded · tap any entry to edit or delete</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="addPastEntryBtn">+ Past Day</button>
+        </div>
+
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+
+    <!-- SHOES VIEW -->
+    <section class="view" id="view-shoes" aria-label="Shoes">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Shoe &amp; Insert Matrix</h2>
+            <p class="card-subtitle">Compare footwear against same-morning and next-morning pain</p>
+          </div>
+        </div>
+
+        <div class="shoe-list" id="shoeList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Add Shoe / Insert Setup</h2>
+            <p class="card-subtitle">Include insoles or inserts in the name so you can compare combinations</p>
+          </div>
+        </div>
+        <form class="add-shoe-form" id="addShoeForm">
+          <div>
+            <label class="field-label" for="newShoeName" style="display:block; margin-bottom:6px;">Shoe / Insert Name</label>
+            <input type="text" id="newShoeName" class="text-input" maxlength="80" placeholder="e.g., Brooks Ghost + Superfeet Green" required>
+          </div>
+          <div>
+            <label class="field-label" for="newShoeNotes" style="display:block; margin-bottom:6px;">Notes (Optional)</label>
+            <input type="text" id="newShoeNotes" class="text-input" maxlength="120" placeholder="e.g., Easy walks, heel drop 12mm">
+          </div>
+          <button type="submit" class="btn btn-fde">Add Shoe</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DATA VIEW (NEVER-LOSE-IT KIT) -->
+    <section class="view" id="view-data" aria-label="Data">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Never-Lose-It Kit</h2>
+            <p class="card-subtitle">All data stays offline on this device. Back up regularly as JSON.</p>
+          </div>
+          <span class="badge badge-fde mono">marathon_tracker_v1</span>
+        </div>
+
+        <div class="data-actions">
+          <div class="data-action-card">
+            <h3>Export Data Backup</h3>
+            <p>Download all check-ins and your shoe/insert matrix as a portable JSON file you can save to Files, iCloud, Drive, or email to yourself.</p>
+            <button type="button" class="btn btn-primary btn-block" id="exportDataBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export JSON Backup
+            </button>
+          </div>
+
+          <div class="data-action-card">
+            <h3>Import / Restore Backup</h3>
+            <p>Restore from a previously exported JSON backup file. You will see a summary and confirm before overwriting current data.</p>
+            <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only">
+            <button type="button" class="btn btn-fde btn-block" id="importDataBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Import JSON Backup
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Local Storage Status</h2>
+            <p class="card-subtitle">Stored in browser localStorage under key <span class="mono">marathon_tracker_v1</span></p>
+          </div>
+        </div>
+
+        <div class="storage-meta-list">
+          <div class="stat-box">
+            <div class="stat-value" id="dataEntriesCount">0</div>
+            <div class="stat-label">Saved Check-Ins</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="dataShoesCount">0</div>
+            <div class="stat-label">Shoes Tracked</div>
+          </div>
+        </div>
+
+        <div class="phase-strip" style="margin-top: 12px;">
+          <div class="phase-text" id="lastExportLabel">Last backup exported: Never</div>
+          <button type="button" class="btn btn-danger btn-sm" id="resetAllDataBtn">Reset All Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab active" data-nav="home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="trend">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 17 9 11 13 15 21 7"/>
+          <polyline points="16 7 21 7 21 12"/>
+        </svg>
+        <span>Trend</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="log">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6"/>
+          <line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/>
+          <line x1="3" y1="6" x2="3.01" y2="6"/>
+          <line x1="3" y1="12" x2="3.01" y2="12"/>
+          <line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        <span>Log</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="shoes">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5c0-1.4-1-2.5-2.4-2.7l-3.6-.6-3-4.2A2 2 0 0 0 9.4 8H7a1 1 0 0 0-1 1v4l-2 3z"/>
+        </svg>
+        <span>Shoes</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="data">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <ellipse cx="12" cy="5" rx="8" ry="3"/>
+          <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
+          <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>
+        </svg>
+        <span>Data</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Edit / Add Log Entry Modal -->
+  <div class="modal-backdrop" id="entryModal" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="entryModalTitle">Edit Entry</h3>
+        <button type="button" class="icon-btn" id="closeEntryModalBtn" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="checkin-section">
+        <div class="field-label-row">
+          <label class="field-label" for="modalDateInput">Date</label>
+          <span class="field-hint" id="modalDateHint">Local date</span>
+        </div>
+        <input type="date" id="modalDateInput" class="text-input mono">
+      </div>
+
+      <div class="checkin-section">
+        <div class="field-label-row">
+          <span class="field-label">Morning First-Step Pain</span>
+          <span class="field-hint">0–10</span>
+        </div>
+        <div class="pain-grid" id="modalPainGrid"></div>
+      </div>
+
+      <div class="checkin-section">
+        <div class="field-label-row">
+          <span class="field-label">Walk Done</span>
+        </div>
+        <div class="choice-grid" id="modalWalkGrid"></div>
+        <button type="button" class="toggle-row" id="modalBigHouseToggle" aria-pressed="false">
+          <span class="toggle-text">
+            <span class="toggle-title">Big house day counts</span>
+            <span class="toggle-desc">Heavy on-feet day replaces walk</span>
+          </span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </button>
+      </div>
+
+      <div class="checkin-section">
+        <div class="field-label-row">
+          <span class="field-label">Stretches Done</span>
+        </div>
+        <div class="binary-grid" id="modalStretchGrid">
+          <button type="button" class="choice-btn" data-modal-stretch="true" aria-pressed="false">Yes — Stretched</button>
+          <button type="button" class="choice-btn" data-modal-stretch="false" aria-pressed="false">No</button>
+        </div>
+      </div>
+
+      <div class="checkin-section">
+        <div class="field-label-row">
+          <span class="field-label">Shoes Worn</span>
+        </div>
+        <div class="shoe-picker" id="modalShoePicker"></div>
+      </div>
+
+      <div class="checkin-section">
+        <div class="field-label-row">
+          <label class="field-label" for="modalNoteInput">Note</label>
+        </div>
+        <input type="text" id="modalNoteInput" class="text-input" maxlength="160" placeholder="Optional note">
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="deleteEntryBtn">Delete</button>
+        <button type="button" class="btn btn-primary" id="saveModalEntryBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Shoe Modal -->
+  <div class="modal-backdrop" id="shoeModal" role="dialog" aria-modal="true" aria-labelledby="shoeModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="shoeModalTitle">Edit Shoe / Insert</h3>
+        <button type="button" class="icon-btn" id="closeShoeModalBtn" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="checkin-section">
+        <label class="field-label" for="editShoeNameInput" style="display:block; margin-bottom:6px;">Shoe / Insert Name</label>
+        <input type="text" id="editShoeNameInput" class="text-input" maxlength="80" required>
+      </div>
+      <div class="checkin-section">
+        <label class="field-label" for="editShoeNotesInput" style="display:block; margin-bottom:6px;">Notes (Optional)</label>
+        <input type="text" id="editShoeNotesInput" class="text-input" maxlength="120">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelShoeModalBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveShoeModalBtn">Save Shoe</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'marathon_tracker_v1';
+      const RACE_DATE = '2027-10-02'; // Saturday, October 2, 2027
+
+      const WALK_OPTIONS = [
+        { value: 'none', label: 'None', minutes: 0 },
+        { value: '15', label: '15 min', minutes: 15 },
+        { value: '20', label: '20 min', minutes: 20 },
+        { value: '30', label: '30 min', minutes: 30 },
+        { value: '45+', label: '45+ min', minutes: 45 }
+      ];
+
+      const DEFAULT_SHOES = [
+        { id: 'shoe_hoka_bondi_x', name: 'Hoka Bondi X', notes: 'Primary cushioned walking shoe' },
+        { id: 'shoe_511_boots_feellife', name: '5.11 boots + FEELLIFE inserts', notes: 'Heavy-duty / on-feet footwear' }
+      ];
+
+      // --- Date Helpers (strictly local calendar dates, DST-safe) ---
+      function getLocalDateStr(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDaysStr(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+        const yy = dt.getUTCFullYear();
+        const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getUTCDate()).padStart(2, '0');
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function daysBetweenStr(a, b) {
+        const [y1, m1, d1] = a.split('-').map(Number);
+        const [y2, m2, d2] = b.split('-').map(Number);
+        return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+      }
+
+      function formatDisplayDate(dateStr, includeYear = true) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const opts = includeYear
+          ? { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }
+          : { weekday: 'short', month: 'short', day: 'numeric' };
+        return dt.toLocaleDateString(undefined, opts);
+      }
+
+      function formatShortDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function painTier(score) {
+        if (score <= 3) return 'low';
+        if (score <= 6) return 'mid';
+        return 'high';
+      }
+
+      function walkLabel(val) {
+        const found = WALK_OPTIONS.find(w => w.value === val);
+        return found ? found.label : 'None';
+      }
+
+      function createDefaultData() {
+        return {
+          version: 1,
+          shoes: DEFAULT_SHOES.map(s => ({ ...s })),
+          entries: {},
+          lastExportAt: null
+        };
+      }
+
+      // --- Persistence ---
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const initial = createDefaultData();
+            saveData(initial);
+            return initial;
+          }
+          const parsed = JSON.parse(raw);
+          return normalizeData(parsed);
+        } catch (err) {
+          console.error('Failed to load tracker data:', err);
+          return createDefaultData();
+        }
+      }
+
+      function normalizeData(raw) {
+        const base = createDefaultData();
+        if (!raw || typeof raw !== 'object') return base;
+
+        const shoes = Array.isArray(raw.shoes) && raw.shoes.length > 0
+          ? raw.shoes
+              .filter(s => s && typeof s.name === 'string' && s.name.trim())
+              .map((s, idx) => ({
+                id: typeof s.id === 'string' && s.id.trim() ? s.id : `shoe_${Date.now()}_${idx}`,
+                name: s.name.trim(),
+                notes: typeof s.notes === 'string' ? s.notes.trim() : ''
+              }))
+          : base.shoes;
+
+        const entries = {};
+        if (raw.entries && typeof raw.entries === 'object') {
+          const entryList = Array.isArray(raw.entries) ? raw.entries : Object.values(raw.entries);
+          for (const item of entryList) {
+            if (!item || typeof item.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date)) continue;
+            const pain = Number(item.pain);
+            if (!Number.isFinite(pain) || pain < 0 || pain > 10) continue;
+            const validWalk = WALK_OPTIONS.some(w => w.value === item.walk) ? item.walk : 'none';
+            entries[item.date] = {
+              date: item.date,
+              pain: Math.round(pain),
+              walk: validWalk,
+              bigHouseDay: Boolean(item.bigHouseDay),
+              stretches: Boolean(item.stretches),
+              shoeId: typeof item.shoeId === 'string' && item.shoeId ? item.shoeId : null,
+              shoeName: typeof item.shoeName === 'string' ? item.shoeName : '',
+              note: typeof item.note === 'string' ? item.note : '',
+              updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString()
+            };
+          }
+        }
+
+        return {
+          version: 1,
+          shoes,
+          entries,
+          lastExportAt: typeof raw.lastExportAt === 'string' ? raw.lastExportAt : null
+        };
+      }
+
+      function saveData(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          return true;
+        } catch (err) {
+          console.error('Failed to save data:', err);
+          showToast('Could not save to localStorage (storage full or restricted).', 'error');
+          return false;
+        }
+      }
+
+      // --- App State ---
+      let state = loadData();
+      let currentView = 'home';
+      let currentDateStr = getLocalDateStr();
+      let chartRange = '30'; // '30' | '90' | 'all'
+      let selectedChartDate = null;
+
+      // Draft state for Today's Check-In
+      let draft = createDraftForToday();
+
+      // Modal states
+      let modalOriginalDate = null;
+      let modalDraft = {
+        date: currentDateStr,
+        pain: 2,
+        walk: 'none',
+        bigHouseDay: false,
+        stretches: true,
+        shoeId: null,
+        note: ''
+      };
+      let editingShoeId = null;
+
+      function createDraftForToday() {
+        const existing = state.entries[currentDateStr];
+        if (existing) {
+          return {
+            pain: existing.pain,
+            walk: existing.walk,
+            bigHouseDay: existing.bigHouseDay,
+            stretches: existing.stretches,
+            shoeId: existing.shoeId,
+            note: existing.note || ''
+          };
+        }
+        return {
+          pain: null,
+          walk: 'none',
+          bigHouseDay: false,
+          stretches: null,
+          shoeId: null,
+          note: ''
+        };
+      }
+
+      function getShoeNameById(shoeId, fallbackName = '') {
+        if (!shoeId) return fallbackName || '';
+        const found = state.shoes.find(s => s.id === shoeId);
+        return found ? found.name : (fallbackName || 'Removed shoe');
+      }
+
+      // --- Toast ---
+      let toastTimer = null;
+      function showToast(message, tone = 'ok') {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.className = 'toast show' + (tone === 'warn' ? ' warn' : tone === 'error' ? ' error' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2800);
+      }
+
+      // --- Analytics & Progression Rule ---
+      function getSortedEntries() {
+        return Object.values(state.entries).sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function evaluateWeeklyStatus() {
+        const dates = [];
+        for (let i = 6; i >= 0; i--) {
+          dates.push(addDaysStr(currentDateStr, -i));
+        }
+
+        const logged = dates
+          .map((d, idx) => ({ date: d, idx, entry: state.entries[d] || null }))
+          .filter(x => x.entry !== null);
+
+        const count = logged.length;
+        let walksDone = 0;
+        let bigHouseDays = 0;
+        let stretchDays = 0;
+        let painSum = 0;
+
+        for (const item of logged) {
+          const e = item.entry;
+          if (e.walk !== 'none' || e.bigHouseDay) walksDone++;
+          if (e.bigHouseDay) bigHouseDays++;
+          if (e.stretches) stretchDays++;
+          painSum += e.pain;
+        }
+
+        const avgPain = count > 0 ? painSum / count : null;
+
+        // Evaluate progression gate rule:
+        // "walk time only increases after a full week with average morning pain at 3 or below and not creeping up."
+        let ready = false;
+        let reason = '';
+
+        if (count < 7) {
+          ready = false;
+          reason = `Full week needed: ${count}/7 days logged in the last 7 days` +
+            (avgPain !== null ? ` (current avg ${avgPain.toFixed(1)}).` : '.');
+        } else {
+          const scores = logged.map(x => x.entry.pain);
+          // Ordinary least squares slope over x = 0..6
+          let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+          for (let i = 0; i < 7; i++) {
+            sumX += i;
+            sumY += scores[i];
+            sumXY += i * scores[i];
+            sumXX += i * i;
+          }
+          const slope = (7 * sumXY - sumX * sumY) / (7 * sumXX - sumX * sumX);
+          const first4Avg = (scores[0] + scores[1] + scores[2] + scores[3]) / 4;
+          const last3Avg = (scores[4] + scores[5] + scores[6]) / 3;
+          const lateStepUp = last3Avg - first4Avg;
+          const strictlyRisingEnd = scores[4] < scores[5] && scores[5] < scores[6];
+          const creepingUp = slope > 0.15 || lateStepUp > 0.65 || (strictlyRisingEnd && scores[6] >= 3);
+
+          if (avgPain > 3.0) {
+            ready = false;
+            reason = `7-day average pain is ${avgPain.toFixed(1)} (must be ≤ 3.0). Hold current walk time.`;
+          } else if (creepingUp) {
+            ready = false;
+            reason = `7-day avg is ${avgPain.toFixed(1)} (≤ 3.0), but pain is creeping up late in the week (last 3d avg ${last3Avg.toFixed(1)} vs earlier ${first4Avg.toFixed(1)}). Hold steady.`;
+          } else {
+            ready = true;
+            const trendWord = slope < -0.1 ? 'trending down' : 'steady';
+            reason = `7/7 days logged · avg pain ${avgPain.toFixed(1)} (≤ 3.0) · ${trendWord}. Cleared to step up walk time.`;
+          }
+        }
+
+        return {
+          startDate: dates[0],
+          endDate: dates[6],
+          loggedCount: count,
+          walksDone,
+          bigHouseDays,
+          stretchDays,
+          avgPain,
+          ready,
+          reason
+        };
+      }
+
+      // --- Rendering ---
+      function renderAll() {
+        checkMidnightRollover();
+        renderCountdown();
+        renderCheckinForm();
+        renderWeeklySummaries();
+        renderTrendCharts();
+        renderLog();
+        renderShoes();
+        renderDataView();
+      }
+
+      function checkMidnightRollover() {
+        const nowStr = getLocalDateStr();
+        if (nowStr !== currentDateStr) {
+          currentDateStr = nowStr;
+          draft = createDraftForToday();
+        }
+      }
+
+      function renderCountdown() {
+        const daysLeft = daysBetweenStr(currentDateStr, RACE_DATE);
+        const pill = document.getElementById('headerCountdownPill');
+        const daysEl = document.getElementById('countdownDays');
+        const weeksEl = document.getElementById('countdownWeeks');
+        const dateSub = document.getElementById('countdownDateSub');
+        const weeksSub = document.getElementById('countdownWeeksSub');
+
+        if (daysLeft > 0) {
+          const fullWeeks = Math.floor(daysLeft / 7);
+          const remDays = daysLeft % 7;
+          pill.textContent = `${daysLeft}d · ${fullWeeks}w`;
+          daysEl.textContent = daysLeft.toLocaleString();
+          weeksEl.textContent = `${fullWeeks}w`;
+          dateSub.textContent = 'Until Sat, Oct 2, 2027';
+          weeksSub.textContent = remDays === 0
+            ? `${fullWeeks} full weeks`
+            : `${fullWeeks} weeks, ${remDays} day${remDays === 1 ? '' : 's'}`;
+        } else if (daysLeft === 0) {
+          pill.textContent = 'RACE DAY';
+          daysEl.textContent = '0';
+          weeksEl.textContent = 'GO';
+          dateSub.textContent = 'St. George Marathon Day';
+          weeksSub.textContent = 'You made it to the start line';
+        } else {
+          const since = Math.abs(daysLeft);
+          pill.textContent = `+${since}d post-race`;
+          daysEl.textContent = 'Done';
+          weeksEl.textContent = `${since}d`;
+          dateSub.textContent = 'Oct 2, 2027 completed';
+          weeksSub.textContent = `${since} days since race day`;
+        }
+      }
+
+      function renderCheckinForm() {
+        const existing = state.entries[currentDateStr];
+        document.getElementById('checkinDateLabel').textContent =
+          `${formatDisplayDate(currentDateStr)} · editable until midnight`;
+
+        const badge = document.getElementById('checkinStatusBadge');
+        const saveBtn = document.getElementById('saveCheckinBtn');
+        if (existing) {
+          badge.className = 'badge badge-od';
+          badge.innerHTML = '<span class="status-dot"></span>Logged today';
+          saveBtn.textContent = "Update Today's Check-In";
+        } else {
+          badge.className = 'badge';
+          badge.textContent = 'Not logged yet';
+          saveBtn.textContent = 'Save Check-In';
+        }
+
+        // Pain 0-10 buttons
+        const painGrid = document.getElementById('painGrid');
+        painGrid.innerHTML = '';
+        for (let i = 0; i <= 10; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pain-btn' + (draft.pain === i ? ' selected' : '');
+          btn.dataset.tier = painTier(i);
+          btn.setAttribute('aria-pressed', String(draft.pain === i));
+          btn.textContent = String(i);
+          btn.addEventListener('click', () => {
+            draft.pain = i;
+            renderCheckinForm();
+          });
+          painGrid.appendChild(btn);
+        }
+
+        // Walk duration buttons
+        const walkGrid = document.getElementById('walkGrid');
+        walkGrid.innerHTML = '';
+        for (const opt of WALK_OPTIONS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const selected = draft.walk === opt.value;
+          btn.className = 'choice-btn' + (selected ? ' selected' : '');
+          btn.setAttribute('aria-pressed', String(selected));
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            draft.walk = opt.value;
+            renderCheckinForm();
+          });
+          walkGrid.appendChild(btn);
+        }
+
+        const walkHint = document.getElementById('walkSelectionHint');
+        if (draft.bigHouseDay && draft.walk === 'none') {
+          walkHint.textContent = 'Counts via big house day';
+        } else if (draft.bigHouseDay) {
+          walkHint.textContent = `${walkLabel(draft.walk)} + big house day`;
+        } else {
+          walkHint.textContent = draft.walk === 'none' ? 'Rest / no walk' : `${walkLabel(draft.walk)} walk`;
+        }
+
+        const bigHouseToggle = document.getElementById('bigHouseToggle');
+        bigHouseToggle.classList.toggle('active', draft.bigHouseDay);
+        bigHouseToggle.setAttribute('aria-pressed', String(draft.bigHouseDay));
+
+        // Stretches Yes/No
+        document.querySelectorAll('#stretchGrid [data-stretch]').forEach(btn => {
+          const val = btn.dataset.stretch === 'true';
+          const isSelected = draft.stretches === val;
+          btn.className = 'choice-btn' + (isSelected ? (val ? ' selected-od' : ' selected') : '');
+          btn.setAttribute('aria-pressed', String(isSelected));
+        });
+
+        // Shoes picker
+        renderShoePickerInto(
+          document.getElementById('shoePicker'),
+          draft.shoeId,
+          (id) => {
+            draft.shoeId = draft.shoeId === id ? null : id;
+            renderCheckinForm();
+          }
+        );
+
+        const noteInput = document.getElementById('checkinNote');
+        if (document.activeElement !== noteInput) {
+          noteInput.value = draft.note || '';
+        }
+      }
+
+      function renderShoePickerInto(container, selectedId, onSelect) {
+        container.innerHTML = '';
+        if (state.shoes.length === 0) {
+          const msg = document.createElement('span');
+          msg.className = 'field-hint';
+          msg.textContent = 'No shoes added yet — add shoes in the Shoes tab.';
+          container.appendChild(msg);
+          return;
+        }
+        for (const shoe of state.shoes) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSelected = selectedId === shoe.id;
+          btn.className = 'shoe-chip' + (isSelected ? ' selected' : '');
+          btn.setAttribute('aria-pressed', String(isSelected));
+          btn.innerHTML = isSelected
+            ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>${escapeHtml(shoe.name)}</span>`
+            : `<span>${escapeHtml(shoe.name)}</span>`;
+          btn.addEventListener('click', () => onSelect(shoe.id));
+          container.appendChild(btn);
+        }
+      }
+
+      function renderWeeklySummaries() {
+        const stats = evaluateWeeklyStatus();
+        const windowText = `${formatShortDate(stats.startDate)} – ${formatShortDate(stats.endDate)} (last 7 days)`;
+        document.getElementById('weekWindowLabel').textContent = windowText;
+
+        const walkSub = stats.bigHouseDays > 0
+          ? `incl. ${stats.bigHouseDays} big house day${stats.bigHouseDays === 1 ? '' : 's'}`
+          : 'of 7 days';
+        const stretchSub = `of ${stats.loggedCount} logged`;
+        const painText = stats.avgPain === null ? '—' : stats.avgPain.toFixed(1);
+        const painClass = stats.avgPain === null
+          ? ''
+          : stats.avgPain <= 3.0 ? ' od' : stats.avgPain <= 6.0 ? ' fde' : ' rust';
+
+        // Home Summary
+        document.getElementById('weekWalksVal').textContent = String(stats.walksDone);
+        document.getElementById('weekWalksSub').textContent = walkSub;
+        document.getElementById('weekStretchVal').textContent = String(stats.stretchDays);
+        document.getElementById('weekStretchSub').textContent = stretchSub;
+        const weekPainEl = document.getElementById('weekPainVal');
+        weekPainEl.textContent = painText;
+        weekPainEl.className = 'stat-value' + painClass;
+        document.getElementById('homeReadinessDetail').textContent = stats.reason;
+
+        // Trend Summary
+        document.getElementById('trendWalksVal').textContent = String(stats.walksDone);
+        document.getElementById('trendWalksSub').textContent = walkSub;
+        document.getElementById('trendStretchVal').textContent = String(stats.stretchDays);
+        document.getElementById('trendStretchSub').textContent = stretchSub;
+        const trendPainEl = document.getElementById('trendPainVal');
+        trendPainEl.textContent = painText;
+        trendPainEl.className = 'stat-value' + painClass;
+        document.getElementById('trendGateExplanation').textContent = stats.reason;
+
+        // Readiness badges
+        const badgeIds = ['homeReadinessBadge', 'trendReadinessBadge'];
+        for (const id of badgeIds) {
+          const el = document.getElementById(id);
+          if (stats.ready) {
+            el.className = 'badge badge-od';
+            el.innerHTML = '<span class="status-dot"></span>Ready to add time';
+          } else {
+            el.className = 'badge badge-fde';
+            el.innerHTML = '<span class="status-dot"></span>Hold steady';
+          }
+        }
+      }
+
+      // --- Plain SVG Trend Chart ---
+      function buildTrendChartHTML(prefix) {
+        const stats = evaluateWeeklyStatus();
+        const allEntries = getSortedEntries();
+
+        // Determine date span
+        let startDate;
+        const endDate = currentDateStr;
+        if (chartRange === '30') {
+          startDate = addDaysStr(endDate, -29);
+        } else if (chartRange === '90') {
+          startDate = addDaysStr(endDate, -89);
+        } else {
+          if (allEntries.length > 0) {
+            const first = allEntries[0].date;
+            startDate = daysBetweenStr(first, endDate) < 13 ? addDaysStr(endDate, -13) : first;
+          } else {
+            startDate = addDaysStr(endDate, -29);
+          }
+        }
+
+        const totalSpanDays = Math.max(1, daysBetweenStr(startDate, endDate));
+        const visibleEntries = allEntries.filter(e => e.date >= startDate && e.date <= endDate);
+
+        // SVG geometry
+        const W = 640;
+        const H = 250;
+        const padL = 38;
+        const padR = 16;
+        const padT = 18;
+        const padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const xForDate = (dStr) => {
+          const offset = daysBetweenStr(startDate, dStr);
+          return padL + (offset / totalSpanDays) * plotW;
+        };
+        const yForPain = (score) => padT + ((10 - score) / 10) * plotH;
+
+        const yGate = yForPain(3);
+        const yZero = yForPain(0);
+
+        // Highlight last 7 days window subtly
+        const weekStartClamped = stats.startDate < startDate ? startDate : stats.startDate;
+        const xWeekStart = xForDate(weekStartClamped);
+        const xWeekEnd = xForDate(endDate);
+
+        // Horizontal gridlines
+        let gridSvg = '';
+        for (const tick of [0, 2, 4, 6, 8, 10]) {
+          const y = yForPain(tick);
+          gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#2b312d" stroke-width="1"/>`;
+          gridSvg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#767368" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${tick}</text>`;
+        }
+
+        // X-axis date ticks (5 ticks evenly spaced)
+        let xTicksSvg = '';
+        const tickCount = 5;
+        for (let i = 0; i < tickCount; i++) {
+          const dayIdx = Math.round((i / (tickCount - 1)) * totalSpanDays);
+          const dStr = addDaysStr(startDate, dayIdx);
+          const x = xForDate(dStr);
+          const anchor = i === 0 ? 'start' : i === tickCount - 1 ? 'end' : 'middle';
+          xTicksSvg += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" fill="#767368" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${escapeHtml(formatShortDate(dStr))}</text>`;
+        }
+
+        // Daily pain path & 7-day rolling average path
+        let dailyPath = '';
+        let rollingPath = '';
+        let dotsSvg = '';
+
+        if (visibleEntries.length > 0) {
+          dailyPath = visibleEntries
+            .map((e, idx) => `${idx === 0 ? 'M' : 'L'}${xForDate(e.date).toFixed(1)},${yForPain(e.pain).toFixed(1)}`)
+            .join(' ');
+
+          // Compute 7-day rolling average for each visible entry (using allEntries so window edges stay accurate)
+          const rollingPts = [];
+          for (const e of visibleEntries) {
+            const winStart = addDaysStr(e.date, -6);
+            const winEntries = allEntries.filter(x => x.date >= winStart && x.date <= e.date);
+            if (winEntries.length >= 2) {
+              const mean = winEntries.reduce((sum, x) => sum + x.pain, 0) / winEntries.length;
+              rollingPts.push({ date: e.date, mean });
+            }
+          }
+          if (rollingPts.length >= 2) {
+            rollingPath = rollingPts
+              .map((p, idx) => `${idx === 0 ? 'M' : 'L'}${xForDate(p.date).toFixed(1)},${yForPain(p.mean).toFixed(1)}`)
+              .join(' ');
+          }
+
+          const dotRadius = visibleEntries.length > 45 ? 3.2 : 4.5;
+          for (const e of visibleEntries) {
+            const cx = xForDate(e.date).toFixed(1);
+            const cy = yForPain(e.pain).toFixed(1);
+            const tier = painTier(e.pain);
+            const fill = tier === 'low' ? '#7f976c' : tier === 'mid' ? '#bda37c' : '#ba7364';
+            const isSelected = selectedChartDate === e.date;
+            if (isSelected) {
+              dotsSvg += `<circle cx="${cx}" cy="${cy}" r="${dotRadius + 4.5}" fill="none" stroke="#e5e1d6" stroke-width="1.5" opacity="0.85"/>`;
+            }
+            dotsSvg += `<circle cx="${cx}" cy="${cy}" r="${dotRadius}" fill="${fill}" stroke="#131614" stroke-width="1.4"/>`;
+            // Larger invisible tap target
+            dotsSvg += `<circle cx="${cx}" cy="${cy}" r="14" fill="transparent" style="cursor:pointer" data-chart-date="${e.date}"/>`;
+          }
+        }
+
+        // Empty overlay
+        const emptyOverlay = visibleEntries.length === 0
+          ? `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(padT + plotH / 2 - 4).toFixed(1)}" text-anchor="middle" fill="#a8a395" font-size="13" font-weight="600">No entries in this timeframe yet</text>
+             <text x="${(padL + plotW / 2).toFixed(1)}" y="${(padT + plotH / 2 + 16).toFixed(1)}" text-anchor="middle" fill="#767368" font-size="11.5">Log your morning first-step pain to plot your trend</text>`
+          : '';
+
+        // Readiness bar inside chart
+        const badgeHtml = stats.ready
+          ? '<span class="badge badge-od"><span class="status-dot"></span>Ready to add time</span>'
+          : '<span class="badge badge-fde"><span class="status-dot"></span>Hold steady</span>';
+
+        // Inspected point readout
+        let inspectEntry = selectedChartDate && state.entries[selectedChartDate]
+          ? state.entries[selectedChartDate]
+          : (visibleEntries.length > 0 ? visibleEntries[visibleEntries.length - 1] : null);
+
+        let inspectHtml = '<span>Tap or click any point on the chart to inspect that day.</span>';
+        if (inspectEntry) {
+          const shoeText = getShoeNameById(inspectEntry.shoeId, inspectEntry.shoeName) || 'No shoe logged';
+          const walkTxt = inspectEntry.bigHouseDay
+            ? (inspectEntry.walk === 'none' ? 'Big house day' : `${walkLabel(inspectEntry.walk)} + big house day`)
+            : walkLabel(inspectEntry.walk);
+          inspectHtml = `
+            <span><strong style="color:var(--text-primary)">${escapeHtml(formatDisplayDate(inspectEntry.date, false))}</strong> · Pain <strong class="mono" style="color:var(--text-primary)">${inspectEntry.pain}/10</strong></span>
+            <span>${escapeHtml(walkTxt)} · ${inspectEntry.stretches ? 'Stretched' : 'No stretches'} · ${escapeHtml(shoeText)}</span>
+          `;
+        }
+
+        return `
+          <div class="readiness-bar">
+            ${badgeHtml}
+            <span class="readiness-reason">${escapeHtml(stats.reason)}</span>
+          </div>
+          <div class="chart-wrap">
+            <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Morning first-step pain trend chart">
+              <!-- Target <= 3 zone -->
+              <rect x="${padL}" y="${yGate.toFixed(1)}" width="${plotW}" height="${(yZero - yGate).toFixed(1)}" fill="rgba(103, 125, 86, 0.13)"/>
+              <!-- Current 7-day evaluation window -->
+              <rect x="${xWeekStart.toFixed(1)}" y="${padT}" width="${Math.max(4, xWeekEnd - xWeekStart).toFixed(1)}" height="${plotH}" fill="rgba(164, 138, 100, 0.06)"/>
+              ${gridSvg}
+              <!-- Gate line at 3 -->
+              <line x1="${padL}" y1="${yGate.toFixed(1)}" x2="${W - padR}" y2="${yGate.toFixed(1)}" stroke="#7f976c" stroke-width="1.4" stroke-dasharray="5 4"/>
+              <text x="${W - padR - 4}" y="${(yGate - 5).toFixed(1)}" text-anchor="end" fill="#7f976c" font-size="10.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">GATE ≤ 3</text>
+              ${xTicksSvg}
+              ${dailyPath ? `<path d="${dailyPath}" fill="none" stroke="#6c7570" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+              ${rollingPath ? `<path d="${rollingPath}" fill="none" stroke="#bda37c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>` : ''}
+              ${dotsSvg}
+              ${emptyOverlay}
+            </svg>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#7f976c"></span>Pain 0–3</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#bda37c"></span>Pain 4–6</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#ba7364"></span>Pain 7–10</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#bda37c"></span>7-day avg</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#7f976c"></span>≤ 3 target zone</span>
+            </div>
+          </div>
+          <div class="chart-inspect" id="${prefix}ChartInspect">${inspectHtml}</div>
+        `;
+      }
+
+      function renderTrendCharts() {
+        // Sync range tab buttons across both Home & Trend views
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.range === chartRange);
+        });
+
+        const targets = [
+          { el: document.getElementById('homeTrendContainer'), prefix: 'home' },
+          { el: document.getElementById('mainTrendContainer'), prefix: 'main' }
+        ];
+
+        for (const t of targets) {
+          t.el.innerHTML = buildTrendChartHTML(t.prefix);
+          t.el.querySelectorAll('[data-chart-date]').forEach(circle => {
+            circle.addEventListener('click', () => {
+              selectedChartDate = circle.dataset.chartDate;
+              renderTrendCharts();
+            });
+          });
+        }
+      }
+
+      // --- Log View ---
+      function renderLog() {
+        const entries = getSortedEntries().reverse(); // newest first
+        document.getElementById('logCountSubtitle').textContent =
+          `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} recorded · tap any entry to edit or delete`;
+
+        const list = document.getElementById('logList');
+        if (entries.length === 0) {
+          list.innerHTML = '<div class="empty-state">No check-ins logged yet. Record your first morning first-step pain score on the Home tab.</div>';
+          return;
+        }
+
+        list.innerHTML = entries.map(e => {
+          const tier = painTier(e.pain);
+          const isToday = e.date === currentDateStr;
+          const shoeText = getShoeNameById(e.shoeId, e.shoeName);
+          const walkTag = e.bigHouseDay
+            ? (e.walk === 'none' ? 'Big house day' : `${walkLabel(e.walk)} + Big house day`)
+            : (e.walk === 'none' ? 'No walk' : `Walk: ${walkLabel(e.walk)}`);
+
+          return `
+            <button type="button" class="log-item" data-edit-date="${e.date}">
+              <div class="pain-pill tier-${tier}">
+                <span class="score">${e.pain}</span>
+                <span class="lbl">pain</span>
+              </div>
+              <div class="log-body">
+                <div class="log-top">
+                  <span class="log-date">${escapeHtml(formatDisplayDate(e.date))}</span>
+                  ${isToday ? '<span class="badge badge-od" style="padding:2px 8px;font-size:0.68rem;">Today</span>' : ''}
+                </div>
+                <div class="log-meta">
+                  <span class="meta-tag ${e.walk !== 'none' || e.bigHouseDay ? 'fde' : ''}">${escapeHtml(walkTag)}</span>
+                  <span class="meta-tag ${e.stretches ? 'od' : ''}">${e.stretches ? 'Stretched' : 'No stretches'}</span>
+                  ${shoeText ? `<span class="meta-tag">${escapeHtml(shoeText)}</span>` : ''}
+                </div>
+                ${e.note ? `<div class="log-note">${escapeHtml(e.note)}</div>` : ''}
+              </div>
+              <svg class="log-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-edit-date]').forEach(btn => {
+          btn.addEventListener('click', () => openEntryModal(btn.dataset.editDate));
+        });
+      }
+
+      // --- Shoes View ---
+      function renderShoes() {
+        const list = document.getElementById('shoeList');
+        const allEntries = Object.values(state.entries);
+
+        if (state.shoes.length === 0) {
+          list.innerHTML = '<div class="empty-state">No shoes in your matrix yet. Add one below to track footwear against morning pain.</div>';
+          return;
+        }
+
+        list.innerHTML = state.shoes.map(shoe => {
+          const wornEntries = allEntries.filter(e => e.shoeId === shoe.id);
+          const daysWorn = wornEntries.length;
+          const sameDayAvg = daysWorn > 0
+            ? (wornEntries.reduce((s, e) => s + e.pain, 0) / daysWorn).toFixed(1)
+            : '—';
+
+          // Next-morning pain after wearing this shoe (key plantar fasciitis gauge)
+          const nextMorningPains = [];
+          for (const e of wornEntries) {
+            const nextDate = addDaysStr(e.date, 1);
+            if (state.entries[nextDate]) {
+              nextMorningPains.push(state.entries[nextDate].pain);
+            }
+          }
+          const nextMorningAvg = nextMorningPains.length > 0
+            ? (nextMorningPains.reduce((s, p) => s + p, 0) / nextMorningPains.length).toFixed(1)
+            : '—';
+
+          const nextColor = nextMorningAvg === '—'
+            ? ''
+            : Number(nextMorningAvg) <= 3.0 ? 'color:var(--od-bright)' : Number(nextMorningAvg) <= 6.0 ? 'color:var(--fde-bright)' : 'color:var(--rust-bright)';
+
+          return `
+            <div class="shoe-row">
+              <div class="shoe-row-head">
+                <div>
+                  <h3 class="shoe-name">${escapeHtml(shoe.name)}</h3>
+                  ${shoe.notes ? `<p class="shoe-notes">${escapeHtml(shoe.notes)}</p>` : ''}
+                </div>
+                <div class="shoe-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-edit-shoe="${escapeHtml(shoe.id)}">Edit</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-remove-shoe="${escapeHtml(shoe.id)}">Remove</button>
+                </div>
+              </div>
+              <div class="shoe-metrics">
+                <div>
+                  <div class="shoe-metric-val">${daysWorn}</div>
+                  <div class="shoe-metric-lbl">Days Worn</div>
+                </div>
+                <div>
+                  <div class="shoe-metric-val">${sameDayAvg}</div>
+                  <div class="shoe-metric-lbl">Same-Day Pain</div>
+                </div>
+                <div>
+                  <div class="shoe-metric-val" style="${nextColor}">${nextMorningAvg}</div>
+                  <div class="shoe-metric-lbl">Next-AM Pain</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-edit-shoe]').forEach(btn => {
+          btn.addEventListener('click', () => openShoeModal(btn.dataset.editShoe));
+        });
+        list.querySelectorAll('[data-remove-shoe]').forEach(btn => {
+          btn.addEventListener('click', () => removeShoe(btn.dataset.removeShoe));
+        });
+      }
+
+      // --- Data View ---
+      function renderDataView() {
+        document.getElementById('dataEntriesCount').textContent = String(Object.keys(state.entries).length);
+        document.getElementById('dataShoesCount').textContent = String(state.shoes.length);
+
+        const lastExportEl = document.getElementById('lastExportLabel');
+        if (state.lastExportAt) {
+          const dt = new Date(state.lastExportAt);
+          const formatted = isNaN(dt.getTime())
+            ? state.lastExportAt
+            : dt.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+          lastExportEl.textContent = `Last backup exported: ${formatted}`;
+        } else {
+          lastExportEl.textContent = 'Last backup exported: Never';
+        }
+      }
+
+      // --- Navigation ---
+      function switchView(viewName) {
+        currentView = viewName;
+        document.querySelectorAll('.view').forEach(v => {
+          v.classList.toggle('active', v.id === `view-${viewName}`);
+        });
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.nav === viewName);
+        });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      // --- Check-In Actions ---
+      function saveTodayCheckin() {
+        checkMidnightRollover();
+        if (draft.pain === null) {
+          showToast('Tap your morning first-step pain score (0–10) first.', 'warn');
+          return;
+        }
+        if (draft.stretches === null) {
+          showToast('Tap Yes or No for stretches.', 'warn');
+          return;
+        }
+
+        const noteVal = document.getElementById('checkinNote').value.trim();
+        draft.note = noteVal;
+
+        const isUpdate = Boolean(state.entries[currentDateStr]);
+        state.entries[currentDateStr] = {
+          date: currentDateStr,
+          pain: draft.pain,
+          walk: draft.walk,
+          bigHouseDay: draft.bigHouseDay,
+          stretches: draft.stretches,
+          shoeId: draft.shoeId,
+          shoeName: getShoeNameById(draft.shoeId, ''),
+          note: draft.note,
+          updatedAt: new Date().toISOString()
+        };
+
+        if (saveData(state)) {
+          selectedChartDate = currentDateStr;
+          renderAll();
+          showToast(isUpdate ? "Today's check-in updated." : 'Check-in saved.');
+        }
+      }
+
+      // --- Entry Modal (Edit / Add Past Day / Delete) ---
+      function openEntryModal(dateStr = null) {
+        const isExisting = Boolean(dateStr && state.entries[dateStr]);
+        modalOriginalDate = isExisting ? dateStr : null;
+
+        if (isExisting) {
+          const e = state.entries[dateStr];
+          modalDraft = {
+            date: e.date,
+            pain: e.pain,
+            walk: e.walk,
+            bigHouseDay: e.bigHouseDay,
+            stretches: e.stretches,
+            shoeId: e.shoeId,
+            note: e.note || ''
+          };
+          document.getElementById('entryModalTitle').textContent = `Edit ${formatShortDate(e.date)}`;
+          document.getElementById('deleteEntryBtn').style.display = 'inline-flex';
+          document.getElementById('saveModalEntryBtn').textContent = 'Save Changes';
+        } else {
+          const yesterday = addDaysStr(currentDateStr, -1);
+          modalDraft = {
+            date: yesterday,
+            pain: 2,
+            walk: 'none',
+            bigHouseDay: false,
+            stretches: true,
+            shoeId: null,
+            note: ''
+          };
+          document.getElementById('entryModalTitle').textContent = 'Log Past Day';
+          document.getElementById('deleteEntryBtn').style.display = 'none';
+          document.getElementById('saveModalEntryBtn').textContent = 'Save Entry';
+        }
+
+        renderModalFields();
+        document.getElementById('entryModal').classList.add('open');
+      }
+
+      function renderModalFields() {
+        const dateInput = document.getElementById('modalDateInput');
+        dateInput.value = modalDraft.date;
+        dateInput.max = currentDateStr;
+
+        // Pain buttons
+        const painGrid = document.getElementById('modalPainGrid');
+        painGrid.innerHTML = '';
+        for (let i = 0; i <= 10; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pain-btn' + (modalDraft.pain === i ? ' selected' : '');
+          btn.dataset.tier = painTier(i);
+          btn.setAttribute('aria-pressed', String(modalDraft.pain === i));
+          btn.textContent = String(i);
+          btn.addEventListener('click', () => {
+            modalDraft.pain = i;
+            renderModalFields();
+          });
+          painGrid.appendChild(btn);
+        }
+
+        // Walk options
+        const walkGrid = document.getElementById('modalWalkGrid');
+        walkGrid.innerHTML = '';
+        for (const opt of WALK_OPTIONS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const selected = modalDraft.walk === opt.value;
+          btn.className = 'choice-btn' + (selected ? ' selected' : '');
+          btn.setAttribute('aria-pressed', String(selected));
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            modalDraft.walk = opt.value;
+            renderModalFields();
+          });
+          walkGrid.appendChild(btn);
+        }
+
+        const bigToggle = document.getElementById('modalBigHouseToggle');
+        bigToggle.classList.toggle('active', modalDraft.bigHouseDay);
+        bigToggle.setAttribute('aria-pressed', String(modalDraft.bigHouseDay));
+
+        // Stretches
+        document.querySelectorAll('#modalStretchGrid [data-modal-stretch]').forEach(btn => {
+          const val = btn.dataset.modalStretch === 'true';
+          const isSelected = modalDraft.stretches === val;
+          btn.className = 'choice-btn' + (isSelected ? (val ? ' selected-od' : ' selected') : '');
+          btn.setAttribute('aria-pressed', String(isSelected));
+        });
+
+        // Shoes
+        renderShoePickerInto(
+          document.getElementById('modalShoePicker'),
+          modalDraft.shoeId,
+          (id) => {
+            modalDraft.shoeId = modalDraft.shoeId === id ? null : id;
+            renderModalFields();
+          }
+        );
+
+        const noteInput = document.getElementById('modalNoteInput');
+        if (document.activeElement !== noteInput) {
+          noteInput.value = modalDraft.note || '';
+        }
+      }
+
+      function closeEntryModal() {
+        document.getElementById('entryModal').classList.remove('open');
+      }
+
+      function saveModalEntry() {
+        const dateVal = document.getElementById('modalDateInput').value;
+        if (!dateVal || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+          showToast('Please choose a valid date.', 'warn');
+          return;
+        }
+        if (dateVal > currentDateStr) {
+          showToast('Future dates cannot be logged yet.', 'warn');
+          return;
+        }
+
+        const noteVal = document.getElementById('modalNoteInput').value.trim();
+
+        // If user changed date of an existing entry, remove old date key
+        if (modalOriginalDate && modalOriginalDate !== dateVal) {
+          if (state.entries[dateVal] && !confirm(`An entry already exists for ${formatDisplayDate(dateVal)}. Replace it?`)) {
+            return;
+          }
+          delete state.entries[modalOriginalDate];
+        } else if (!modalOriginalDate && state.entries[dateVal]) {
+          if (!confirm(`An entry already exists for ${formatDisplayDate(dateVal)}. Replace it?`)) {
+            return;
+          }
+        }
+
+        state.entries[dateVal] = {
+          date: dateVal,
+          pain: modalDraft.pain,
+          walk: modalDraft.walk,
+          bigHouseDay: modalDraft.bigHouseDay,
+          stretches: modalDraft.stretches,
+          shoeId: modalDraft.shoeId,
+          shoeName: getShoeNameById(modalDraft.shoeId, ''),
+          note: noteVal,
+          updatedAt: new Date().toISOString()
+        };
+
+        if (dateVal === currentDateStr || modalOriginalDate === currentDateStr) {
+          draft = createDraftForToday();
+        }
+
+        if (saveData(state)) {
+          closeEntryModal();
+          renderAll();
+          showToast(`Saved entry for ${formatShortDate(dateVal)}.`);
+        }
+      }
+
+      function deleteModalEntry() {
+        if (!modalOriginalDate) return;
+        if (!confirm(`Delete check-in for ${formatDisplayDate(modalOriginalDate)}?`)) return;
+
+        delete state.entries[modalOriginalDate];
+        if (modalOriginalDate === currentDateStr) {
+          draft = createDraftForToday();
+        }
+        if (selectedChartDate === modalOriginalDate) {
+          selectedChartDate = null;
+        }
+
+        if (saveData(state)) {
+          closeEntryModal();
+          renderAll();
+          showToast('Entry deleted.');
+        }
+      }
+
+      // --- Shoe Matrix Actions ---
+      function addShoe(e) {
+        e.preventDefault();
+        const nameInput = document.getElementById('newShoeName');
+        const notesInput = document.getElementById('newShoeNotes');
+        const name = nameInput.value.trim();
+        const notes = notesInput.value.trim();
+        if (!name) return;
+
+        state.shoes.push({
+          id: `shoe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          notes
+        });
+
+        if (saveData(state)) {
+          nameInput.value = '';
+          notesInput.value = '';
+          renderAll();
+          showToast(`Added "${name}".`);
+        }
+      }
+
+      function openShoeModal(shoeId) {
+        const shoe = state.shoes.find(s => s.id === shoeId);
+        if (!shoe) return;
+        editingShoeId = shoeId;
+        document.getElementById('editShoeNameInput').value = shoe.name;
+        document.getElementById('editShoeNotesInput').value = shoe.notes || '';
+        document.getElementById('shoeModal').classList.add('open');
+      }
+
+      function closeShoeModal() {
+        editingShoeId = null;
+        document.getElementById('shoeModal').classList.remove('open');
+      }
+
+      function saveShoeEdit() {
+        const shoe = state.shoes.find(s => s.id === editingShoeId);
+        if (!shoe) return;
+        const name = document.getElementById('editShoeNameInput').value.trim();
+        const notes = document.getElementById('editShoeNotesInput').value.trim();
+        if (!name) {
+          showToast('Shoe name cannot be empty.', 'warn');
+          return;
+        }
+        shoe.name = name;
+        shoe.notes = notes;
+
+        // Keep shoeName snapshot fresh on linked entries
+        for (const entry of Object.values(state.entries)) {
+          if (entry.shoeId === shoe.id) {
+            entry.shoeName = name;
+          }
+        }
+
+        if (saveData(state)) {
+          closeShoeModal();
+          renderAll();
+          showToast('Shoe updated.');
+        }
+      }
+
+      function removeShoe(shoeId) {
+        const shoe = state.shoes.find(s => s.id === shoeId);
+        if (!shoe) return;
+        const usedCount = Object.values(state.entries).filter(e => e.shoeId === shoeId).length;
+        const extra = usedCount > 0
+          ? `\n\nPast log entries (${usedCount}) will keep "${shoe.name}" recorded for reference.`
+          : '';
+        if (!confirm(`Remove "${shoe.name}" from your shoe matrix?${extra}`)) return;
+
+        // Preserve shoeName snapshot before removing
+        for (const entry of Object.values(state.entries)) {
+          if (entry.shoeId === shoeId && !entry.shoeName) {
+            entry.shoeName = shoe.name;
+          }
+        }
+
+        state.shoes = state.shoes.filter(s => s.id !== shoeId);
+        if (draft.shoeId === shoeId) draft.shoeId = null;
+
+        if (saveData(state)) {
+          renderAll();
+          showToast(`Removed "${shoe.name}".`);
+        }
+      }
+
+      // --- Never-Lose-It Kit (Export / Import) ---
+      function exportBackup() {
+        const nowIso = new Date().toISOString();
+        state.lastExportAt = nowIso;
+        saveData(state);
+
+        const payload = {
+          app: 'St. George Marathon Rebuild Tracker',
+          storageKey: STORAGE_KEY,
+          exportedAt: nowIso,
+          version: 1,
+          shoes: state.shoes,
+          entries: state.entries,
+          lastExportAt: nowIso
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `st-george-marathon-backup-${currentDateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        renderDataView();
+        showToast('JSON backup downloaded.');
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object' || (!parsed.entries && !parsed.shoes)) {
+              showToast('That file does not look like a valid marathon tracker backup.', 'error');
+              return;
+            }
+            const restored = normalizeData(parsed);
+            const entryCount = Object.keys(restored.entries).length;
+            const shoeCount = restored.shoes.length;
+            const msg = `Restore backup with ${entryCount} check-in${entryCount === 1 ? '' : 's'} and ${shoeCount} shoe${shoeCount === 1 ? '' : 's'}?\n\nThis replaces your current data in ${STORAGE_KEY}.`;
+            if (!confirm(msg)) return;
+
+            state = restored;
+            if (saveData(state)) {
+              draft = createDraftForToday();
+              selectedChartDate = null;
+              renderAll();
+              showToast(`Restored ${entryCount} check-ins and ${shoeCount} shoes.`);
+            }
+          } catch (err) {
+            console.error(err);
+            showToast('Could not parse JSON file. Check that it is an unmodified backup.', 'error');
+          }
+        };
+        reader.onerror = () => {
+          showToast('Failed to read the selected file.', 'error');
+        };
+        reader.readAsText(file);
+      }
+
+      function resetAllData() {
+        if (!confirm('Reset all check-ins and restore default shoes? Make sure you have exported a JSON backup first.')) return;
+        if (!confirm('Final confirmation: permanently erase all logged check-ins on this device?')) return;
+        state = createDefaultData();
+        if (saveData(state)) {
+          draft = createDraftForToday();
+          selectedChartDate = null;
+          renderAll();
+          showToast('All data reset to defaults.');
+        }
+      }
+
+      // --- Event Wiring ---
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.nav));
+        });
+
+        // Home Check-In interactions
+        document.getElementById('bigHouseToggle').addEventListener('click', () => {
+          draft.bigHouseDay = !draft.bigHouseDay;
+          renderCheckinForm();
+        });
+
+        document.querySelectorAll('#stretchGrid [data-stretch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            draft.stretches = btn.dataset.stretch === 'true';
+            renderCheckinForm();
+          });
+        });
+
+        document.getElementById('checkinNote').addEventListener('input', (e) => {
+          draft.note = e.target.value;
+        });
+
+        document.getElementById('saveCheckinBtn').addEventListener('click', saveTodayCheckin);
+
+        // Chart Range Switchers
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chartRange = btn.dataset.range;
+            renderTrendCharts();
+          });
+        });
+
+        // Log Actions
+        document.getElementById('addPastEntryBtn').addEventListener('click', () => openEntryModal(null));
+
+        // Entry Modal
+        document.getElementById('closeEntryModalBtn').addEventListener('click', closeEntryModal);
+        document.getElementById('entryModal').addEventListener('click', (e) => {
+          if (e.target.id === 'entryModal') closeEntryModal();
+        });
+        document.getElementById('modalBigHouseToggle').addEventListener('click', () => {
+          modalDraft.bigHouseDay = !modalDraft.bigHouseDay;
+          renderModalFields();
+        });
+        document.querySelectorAll('#modalStretchGrid [data-modal-stretch]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            modalDraft.stretches = btn.dataset.modalStretch === 'true';
+            renderModalFields();
+          });
+        });
+        document.getElementById('modalDateInput').addEventListener('change', (e) => {
+          modalDraft.date = e.target.value;
+        });
+        document.getElementById('modalNoteInput').addEventListener('input', (e) => {
+          modalDraft.note = e.target.value;
+        });
+        document.getElementById('saveModalEntryBtn').addEventListener('click', saveModalEntry);
+        document.getElementById('deleteEntryBtn').addEventListener('click', deleteModalEntry);
+
+        // Shoes
+        document.getElementById('addShoeForm').addEventListener('submit', addShoe);
+        document.getElementById('closeShoeModalBtn').addEventListener('click', closeShoeModal);
+        document.getElementById('cancelShoeModalBtn').addEventListener('click', closeShoeModal);
+        document.getElementById('saveShoeModalBtn').addEventListener('click', saveShoeEdit);
+        document.getElementById('shoeModal').addEventListener('click', (e) => {
+          if (e.target.id === 'shoeModal') closeShoeModal();
+        });
+
+        // Data / Never-Lose-It Kit
+        document.getElementById('exportDataBtn').addEventListener('click', exportBackup);
+        const fileInput = document.getElementById('importFileInput');
+        document.getElementById('importDataBtn').addEventListener('click', () => {
+          fileInput.value = '';
+          fileInput.click();
+        });
+        fileInput.addEventListener('change', (e) => {
+          handleImportFile(e.target.files[0]);
+        });
+        document.getElementById('resetAllDataBtn').addEventListener('click', resetAllData);
+
+        // Escape key closes open modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeEntryModal();
+            closeShoeModal();
+          }
+        });
+
+        // Check for midnight date rollover when returning to tab or periodically
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            const before = currentDateStr;
+            checkMidnightRollover();
+            if (currentDateStr !== before) {
+              renderAll();
+            }
+          }
+        });
+        setInterval(() => {
+          const before = currentDateStr;
+          checkMidnightRollover();
+          if (currentDateStr !== before) {
+            renderAll();
+          }
+        }, 60000);
+      }
+
+      // Initialize
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
