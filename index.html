@@ -1021,6 +1021,228 @@
       gap: 10px;
     }
 
+    /* Interventions & Analysis Series */
+    .interventions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .interventions-grid .toggle-row {
+      margin-top: 0;
+    }
+
+    .analysis-series-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .series-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .series-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .series-group-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--fde-bright);
+      margin: 0;
+    }
+
+    .series-group-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .comparison-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comparison-title {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .comparison-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .comparison-cell {
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .comparison-cell-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .comparison-cell-val {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .comparison-avg {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .comparison-n {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .comparison-note {
+      font-size: 0.72rem;
+      color: var(--fde-bright);
+      font-style: italic;
+    }
+
+    /* Weekly Weight (inside Weekly Summary) */
+    .weekly-weight-block {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .weight-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .weight-input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .weight-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .weight-input-wrap .text-input {
+      padding-right: 42px;
+    }
+
+    .weight-unit {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .weight-spark-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 10px 6px;
+    }
+
+    .weight-spark-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .weight-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 168px;
+      overflow-y: auto;
+    }
+
+    .weight-history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+    }
+
+    .weight-history-row.current-week {
+      border-color: var(--fde-border);
+    }
+
+    .weight-history-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .weight-edit-link {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--fde-bright);
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--fde-border);
+      background: var(--fde-bg);
+    }
+
     /* Data / Never-Lose-It Kit */
     .data-actions {
       display: grid;
@@ -1054,7 +1276,7 @@
 
     .storage-meta-list {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-top: 4px;
     }
@@ -1354,6 +1576,21 @@
         align-items: end;
       }
 
+      .interventions-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .analysis-series-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .comparison-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
       .modal-backdrop {
         align-items: center;
       }
@@ -1443,10 +1680,41 @@
 
           <div class="checkin-section">
             <div class="field-label-row">
-              <span class="field-label">Shoes Worn</span>
-              <span class="field-hint">Tap to select (tap again to clear)</span>
+              <span class="field-label">Daily Interventions</span>
+              <span class="field-hint">Optional checkboxes</span>
             </div>
-            <div class="shoe-picker" id="shoePicker" role="group" aria-label="Shoes worn for walk"></div>
+            <div class="interventions-grid">
+              <button type="button" class="toggle-row" id="stepGoalToggle" aria-pressed="false">
+                <span class="toggle-text">
+                  <span class="toggle-title">Hit step goal</span>
+                  <span class="toggle-desc">Reached daily step target</span>
+                </span>
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              </button>
+              <button type="button" class="toggle-row" id="massagedToggle" aria-pressed="false">
+                <span class="toggle-text">
+                  <span class="toggle-title">Massaged</span>
+                  <span class="toggle-desc">Worked feet over (gun, rolling, or hands)</span>
+                </span>
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="checkin-section">
+            <div class="field-label-row">
+              <span class="field-label">Workout Shoes</span>
+              <span class="field-hint">For the prescribed workout (optional)</span>
+            </div>
+            <div class="shoe-picker" id="workoutShoePicker" role="group" aria-label="Workout shoes worn"></div>
+          </div>
+
+          <div class="checkin-section">
+            <div class="field-label-row">
+              <span class="field-label">All-Day Shoes</span>
+              <span class="field-hint">Rest of the day on your feet (optional)</span>
+            </div>
+            <div class="shoe-picker" id="allDayShoePicker" role="group" aria-label="All-day shoes worn"></div>
           </div>
 
           <div class="checkin-section">
@@ -1540,6 +1808,26 @@
           <div class="phase-strip">
             <div class="phase-text" id="homeReadinessDetail">Log 7 consecutive days to evaluate readiness to add walk time.</div>
           </div>
+
+          <div class="weekly-weight-block" id="homeWeightBlock">
+            <div class="weight-header-row">
+              <div>
+                <span class="field-label">Weekly Weight</span>
+                <span class="field-hint" id="weightWeekLabel" style="margin-left:6px;">Week of --</span>
+              </div>
+              <span class="badge" id="weightDeltaBadge">No weigh-in yet</span>
+            </div>
+            <form class="weight-input-row" id="weeklyWeightForm">
+              <div class="weight-input-wrap">
+                <label class="sr-only" for="weeklyWeightInput">Weekly weight in pounds</label>
+                <input type="number" id="weeklyWeightInput" class="text-input mono" step="0.1" min="50" max="600" inputmode="decimal" placeholder="Weekly weight">
+                <span class="weight-unit">lbs</span>
+              </div>
+              <button type="submit" class="btn btn-fde btn-sm" id="saveWeeklyWeightBtn">Save</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="clearWeeklyWeightBtn" style="display:none;">Clear</button>
+            </form>
+            <div id="homeWeightTrendContainer"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1596,6 +1884,14 @@
           <div class="rule-callout">
             <strong>Progression rule:</strong> Only increase walk duration after a full 7-day week with average morning first-step pain at <strong>3.0 or below</strong> and <strong>not creeping upward</strong> across the week.
           </div>
+
+          <div class="weekly-weight-block">
+            <div class="weight-header-row">
+              <span class="field-label">Weekly Weight Trend</span>
+              <span class="badge" id="trendWeightBadge">No weigh-in yet</span>
+            </div>
+            <div id="trendWeightSummaryContainer"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1620,21 +1916,51 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shoe &amp; Insert Matrix</h2>
-            <p class="card-subtitle">Compare footwear against same-morning and next-morning pain</p>
+            <h2 class="card-title">Footwear Analysis</h2>
+            <p class="card-subtitle">Workout shoes and all-day shoes evaluated separately against same-morning and next-morning pain</p>
           </div>
         </div>
 
-        <div class="shoe-list" id="shoeList"></div>
+        <div class="analysis-series-grid">
+          <div class="series-group">
+            <div class="series-group-header">
+              <h3 class="series-group-title">Workout Shoes</h3>
+              <span class="series-group-sub">Prescribed walk footwear</span>
+            </div>
+            <div class="shoe-list" id="workoutShoeAnalysisList"></div>
+          </div>
+
+          <div class="series-group">
+            <div class="series-group-header">
+              <h3 class="series-group-title">All-Day Shoes</h3>
+              <span class="series-group-sub">Rest-of-day footwear</span>
+            </div>
+            <div class="shoe-list" id="allDayShoeAnalysisList"></div>
+          </div>
+        </div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Add Shoe / Insert Setup</h2>
-            <p class="card-subtitle">Include insoles or inserts in the name so you can compare combinations</p>
+            <h2 class="card-title">Intervention Analysis</h2>
+            <p class="card-subtitle">Average next-morning first-step pain after checked vs. unchecked days</p>
           </div>
         </div>
+
+        <div class="comparison-grid" id="interventionAnalysisGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Manage Shoes &amp; Inserts</h2>
+            <p class="card-subtitle">Shared editable list used for both Workout shoes and All-day shoes</p>
+          </div>
+        </div>
+
+        <div class="shoe-list" id="shoeList" style="margin-bottom:14px;"></div>
+
         <form class="add-shoe-form" id="addShoeForm">
           <div>
             <label class="field-label" for="newShoeName" style="display:block; margin-bottom:6px;">Shoe / Insert Name</label>
@@ -1663,7 +1989,7 @@
         <div class="data-actions">
           <div class="data-action-card">
             <h3>Export Data Backup</h3>
-            <p>Download all check-ins and your shoe/insert matrix as a portable JSON file you can save to Files, iCloud, Drive, or email to yourself.</p>
+            <p>Download all check-ins, weekly weights, and your shoe/insert matrix as a portable JSON file you can save to Files, iCloud, Drive, or email to yourself.</p>
             <button type="button" class="btn btn-primary btn-block" id="exportDataBtn">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -1676,7 +2002,7 @@
 
           <div class="data-action-card">
             <h3>Import / Restore Backup</h3>
-            <p>Restore from a previously exported JSON backup file. You will see a summary and confirm before overwriting current data.</p>
+            <p>Restore from a previously exported JSON backup file (including older backups). You will see a summary and confirm before overwriting current data.</p>
             <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only">
             <button type="button" class="btn btn-fde btn-block" id="importDataBtn">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1706,6 +2032,10 @@
           <div class="stat-box">
             <div class="stat-value" id="dataShoesCount">0</div>
             <div class="stat-label">Shoes Tracked</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="dataWeightsCount">0</div>
+            <div class="stat-label">Weekly Weights</div>
           </div>
         </div>
 
@@ -1813,9 +2143,40 @@
 
       <div class="checkin-section">
         <div class="field-label-row">
-          <span class="field-label">Shoes Worn</span>
+          <span class="field-label">Daily Interventions</span>
         </div>
-        <div class="shoe-picker" id="modalShoePicker"></div>
+        <div class="interventions-grid">
+          <button type="button" class="toggle-row" id="modalStepGoalToggle" aria-pressed="false">
+            <span class="toggle-text">
+              <span class="toggle-title">Hit step goal</span>
+              <span class="toggle-desc">Reached daily step target</span>
+            </span>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </button>
+          <button type="button" class="toggle-row" id="modalMassagedToggle" aria-pressed="false">
+            <span class="toggle-text">
+              <span class="toggle-title">Massaged</span>
+              <span class="toggle-desc">Worked feet over</span>
+            </span>
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="checkin-section">
+        <div class="field-label-row">
+          <span class="field-label">Workout Shoes</span>
+          <span class="field-hint">Optional</span>
+        </div>
+        <div class="shoe-picker" id="modalWorkoutShoePicker"></div>
+      </div>
+
+      <div class="checkin-section">
+        <div class="field-label-row">
+          <span class="field-label">All-Day Shoes</span>
+          <span class="field-hint">Optional</span>
+        </div>
+        <div class="shoe-picker" id="modalAllDayShoePicker"></div>
       </div>
 
       <div class="checkin-section">
@@ -1901,6 +2262,13 @@
         return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
       }
 
+      function getWeekKey(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun..6=Sat
+        const diffToMonday = dow === 0 ? -6 : 1 - dow;
+        return addDaysStr(dateStr, diffToMonday);
+      }
+
       function formatDisplayDate(dateStr, includeYear = true) {
         const [y, m, d] = dateStr.split('-').map(Number);
         const dt = new Date(y, m - 1, d);
@@ -1941,6 +2309,7 @@
           version: 1,
           shoes: DEFAULT_SHOES.map(s => ({ ...s })),
           entries: {},
+          weeklyWeights: {},
           lastExportAt: null
         };
       }
@@ -1984,17 +2353,39 @@
             const pain = Number(item.pain);
             if (!Number.isFinite(pain) || pain < 0 || pain > 10) continue;
             const validWalk = WALK_OPTIONS.some(w => w.value === item.walk) ? item.walk : 'none';
+
+            // Migration: legacy single shoeId/shoeName becomes workoutShoeId/workoutShoeName
+            const hasNewWorkoutField = Object.prototype.hasOwnProperty.call(item, 'workoutShoeId');
+            const rawWorkoutId = hasNewWorkoutField ? item.workoutShoeId : item.shoeId;
+            const rawWorkoutName = Object.prototype.hasOwnProperty.call(item, 'workoutShoeName')
+              ? item.workoutShoeName
+              : item.shoeName;
+
             entries[item.date] = {
               date: item.date,
               pain: Math.round(pain),
               walk: validWalk,
               bigHouseDay: Boolean(item.bigHouseDay),
               stretches: Boolean(item.stretches),
-              shoeId: typeof item.shoeId === 'string' && item.shoeId ? item.shoeId : null,
-              shoeName: typeof item.shoeName === 'string' ? item.shoeName : '',
+              workoutShoeId: typeof rawWorkoutId === 'string' && rawWorkoutId ? rawWorkoutId : null,
+              workoutShoeName: typeof rawWorkoutName === 'string' ? rawWorkoutName : '',
+              allDayShoeId: typeof item.allDayShoeId === 'string' && item.allDayShoeId ? item.allDayShoeId : null,
+              allDayShoeName: typeof item.allDayShoeName === 'string' ? item.allDayShoeName : '',
+              hitStepGoal: Boolean(item.hitStepGoal),
+              massaged: Boolean(item.massaged),
               note: typeof item.note === 'string' ? item.note : '',
               updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString()
             };
+          }
+        }
+
+        const weeklyWeights = {};
+        if (raw.weeklyWeights && typeof raw.weeklyWeights === 'object' && !Array.isArray(raw.weeklyWeights)) {
+          for (const [wk, val] of Object.entries(raw.weeklyWeights)) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(wk)) continue;
+            const num = Number(val);
+            if (!Number.isFinite(num) || num <= 0 || num > 1000) continue;
+            weeklyWeights[getWeekKey(wk)] = Math.round(num * 10) / 10;
           }
         }
 
@@ -2002,6 +2393,7 @@
           version: 1,
           shoes,
           entries,
+          weeklyWeights,
           lastExportAt: typeof raw.lastExportAt === 'string' ? raw.lastExportAt : null
         };
       }
@@ -2023,6 +2415,7 @@
       let currentDateStr = getLocalDateStr();
       let chartRange = '30'; // '30' | '90' | 'all'
       let selectedChartDate = null;
+      let editingWeightWeekKey = null; // null = current week
 
       // Draft state for Today's Check-In
       let draft = createDraftForToday();
@@ -2035,7 +2428,10 @@
         walk: 'none',
         bigHouseDay: false,
         stretches: true,
-        shoeId: null,
+        hitStepGoal: false,
+        massaged: false,
+        workoutShoeId: null,
+        allDayShoeId: null,
         note: ''
       };
       let editingShoeId = null;
@@ -2048,7 +2444,10 @@
             walk: existing.walk,
             bigHouseDay: existing.bigHouseDay,
             stretches: existing.stretches,
-            shoeId: existing.shoeId,
+            hitStepGoal: Boolean(existing.hitStepGoal),
+            massaged: Boolean(existing.massaged),
+            workoutShoeId: existing.workoutShoeId || null,
+            allDayShoeId: existing.allDayShoeId || null,
             note: existing.note || ''
           };
         }
@@ -2057,7 +2456,10 @@
           walk: 'none',
           bigHouseDay: false,
           stretches: null,
-          shoeId: null,
+          hitStepGoal: false,
+          massaged: false,
+          workoutShoeId: null,
+          allDayShoeId: null,
           note: ''
         };
       }
@@ -2289,12 +2691,30 @@
           btn.setAttribute('aria-pressed', String(isSelected));
         });
 
-        // Shoes picker
+        // Intervention toggles
+        const stepGoalToggle = document.getElementById('stepGoalToggle');
+        stepGoalToggle.classList.toggle('active', draft.hitStepGoal);
+        stepGoalToggle.setAttribute('aria-pressed', String(draft.hitStepGoal));
+
+        const massagedToggle = document.getElementById('massagedToggle');
+        massagedToggle.classList.toggle('active', draft.massaged);
+        massagedToggle.setAttribute('aria-pressed', String(draft.massaged));
+
+        // Workout & All-day shoe pickers (shared shoe list)
         renderShoePickerInto(
-          document.getElementById('shoePicker'),
-          draft.shoeId,
+          document.getElementById('workoutShoePicker'),
+          draft.workoutShoeId,
           (id) => {
-            draft.shoeId = draft.shoeId === id ? null : id;
+            draft.workoutShoeId = draft.workoutShoeId === id ? null : id;
+            renderCheckinForm();
+          }
+        );
+
+        renderShoePickerInto(
+          document.getElementById('allDayShoePicker'),
+          draft.allDayShoeId,
+          (id) => {
+            draft.allDayShoeId = draft.allDayShoeId === id ? null : id;
             renderCheckinForm();
           }
         );
@@ -2373,6 +2793,233 @@
             el.className = 'badge badge-fde';
             el.innerHTML = '<span class="status-dot"></span>Hold steady';
           }
+        }
+
+        renderWeeklyWeight();
+      }
+
+      function getSortedWeeklyWeights() {
+        return Object.entries(state.weeklyWeights || {})
+          .map(([weekKey, lbs]) => ({ weekKey, lbs: Number(lbs) }))
+          .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.weekKey) && Number.isFinite(x.lbs))
+          .sort((a, b) => a.weekKey.localeCompare(b.weekKey));
+      }
+
+      function buildWeightSparklineSVG(points) {
+        if (points.length < 2) return '';
+        const W = 360;
+        const H = 84;
+        const padL = 38;
+        const padR = 14;
+        const padT = 14;
+        const padB = 20;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const vals = points.map(p => p.lbs);
+        let minV = Math.min(...vals);
+        let maxV = Math.max(...vals);
+        if (maxV - minV < 1) {
+          minV -= 1;
+          maxV += 1;
+        } else {
+          const pad = (maxV - minV) * 0.15;
+          minV -= pad;
+          maxV += pad;
+        }
+
+        const xFor = (idx) => padL + (idx / (points.length - 1)) * plotW;
+        const yFor = (val) => padT + ((maxV - val) / (maxV - minV)) * plotH;
+
+        const pathD = points
+          .map((p, idx) => `${idx === 0 ? 'M' : 'L'}${xFor(idx).toFixed(1)},${yFor(p.lbs).toFixed(1)}`)
+          .join(' ');
+
+        const dots = points.map((p, idx) => {
+          const cx = xFor(idx).toFixed(1);
+          const cy = yFor(p.lbs).toFixed(1);
+          const isLast = idx === points.length - 1;
+          return `<circle cx="${cx}" cy="${cy}" r="${isLast ? 3.8 : 2.8}" fill="${isLast ? '#bda37c' : '#7f976c'}" stroke="#131614" stroke-width="1.2"/>`;
+        }).join('');
+
+        const firstLabel = formatShortDate(points[0].weekKey);
+        const lastLabel = formatShortDate(points[points.length - 1].weekKey);
+
+        return `
+          <div class="weight-spark-wrap">
+            <svg class="weight-spark-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weekly weight trend in pounds">
+              <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#2b312d" stroke-width="1"/>
+              <line x1="${padL}" y1="${(padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH).toFixed(1)}" stroke="#2b312d" stroke-width="1"/>
+              <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="#767368" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${Math.max(...vals).toFixed(1)}</text>
+              <text x="${padL - 6}" y="${(padT + plotH + 3).toFixed(1)}" text-anchor="end" fill="#767368" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${Math.min(...vals).toFixed(1)}</text>
+              <text x="${padL}" y="${H - 4}" text-anchor="start" fill="#767368" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Wk ${escapeHtml(firstLabel)}</text>
+              <text x="${W - padR}" y="${H - 4}" text-anchor="end" fill="#767368" font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Wk ${escapeHtml(lastLabel)}</text>
+              <path d="${pathD}" fill="none" stroke="#bda37c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+              ${dots}
+            </svg>
+          </div>
+        `;
+      }
+
+      function renderWeeklyWeight() {
+        const currentWk = getWeekKey(currentDateStr);
+        const activeWk = editingWeightWeekKey || currentWk;
+        const activeVal = state.weeklyWeights[activeWk];
+        const sorted = getSortedWeeklyWeights();
+
+        // Label & input state on Home Weekly Summary
+        const weekLabel = document.getElementById('weightWeekLabel');
+        weekLabel.textContent = editingWeightWeekKey && editingWeightWeekKey !== currentWk
+          ? `Editing week of ${formatShortDate(activeWk)}`
+          : `Week of ${formatShortDate(currentWk)}`;
+
+        const inputEl = document.getElementById('weeklyWeightInput');
+        if (document.activeElement !== inputEl) {
+          inputEl.value = activeVal !== undefined ? String(activeVal) : '';
+        }
+
+        const saveBtn = document.getElementById('saveWeeklyWeightBtn');
+        saveBtn.textContent = activeVal !== undefined ? 'Update' : 'Save';
+
+        const clearBtn = document.getElementById('clearWeeklyWeightBtn');
+        clearBtn.style.display = (activeVal !== undefined || (editingWeightWeekKey && editingWeightWeekKey !== currentWk))
+          ? 'inline-flex'
+          : 'none';
+        clearBtn.textContent = (editingWeightWeekKey && editingWeightWeekKey !== currentWk && activeVal === undefined)
+          ? 'Cancel'
+          : 'Clear';
+
+        // Delta badge (latest vs previous week, or latest value)
+        const badges = [
+          document.getElementById('weightDeltaBadge'),
+          document.getElementById('trendWeightBadge')
+        ];
+        if (sorted.length === 0) {
+          for (const b of badges) {
+            b.className = 'badge';
+            b.textContent = 'No weigh-in yet';
+          }
+        } else if (sorted.length === 1) {
+          for (const b of badges) {
+            b.className = 'badge badge-fde mono';
+            b.textContent = `${sorted[0].lbs.toFixed(1)} lbs`;
+          }
+        } else {
+          const latest = sorted[sorted.length - 1];
+          const prev = sorted[sorted.length - 2];
+          const diff = latest.lbs - prev.lbs;
+          const sign = diff > 0 ? '+' : '';
+          const cls = diff <= 0 ? 'badge badge-od mono' : 'badge badge-fde mono';
+          for (const b of badges) {
+            b.className = cls;
+            b.textContent = `${latest.lbs.toFixed(1)} lbs (${sign}${diff.toFixed(1)})`;
+          }
+        }
+
+        // Home weight trend (sparkline + editable recent weeks list)
+        const homeContainer = document.getElementById('homeWeightTrendContainer');
+        const trendContainer = document.getElementById('trendWeightSummaryContainer');
+
+        if (sorted.length === 0) {
+          const emptyNote = '<p class="field-hint" style="margin:0;">One weigh-in per week in lbs — tracked here with your weekly summary.</p>';
+          homeContainer.innerHTML = emptyNote;
+          trendContainer.innerHTML = emptyNote;
+          return;
+        }
+
+        const sparkHtml = buildWeightSparklineSVG(sorted);
+        const recentDesc = sorted.slice().reverse();
+
+        const homeRows = recentDesc.map((item, idx) => {
+          const prevItem = recentDesc[idx + 1];
+          let deltaTxt = '';
+          if (prevItem) {
+            const d = item.lbs - prevItem.lbs;
+            deltaTxt = ` <span class="mono" style="color:${d <= 0 ? 'var(--od-bright)' : 'var(--fde-bright)'}">(${d > 0 ? '+' : ''}${d.toFixed(1)})</span>`;
+          }
+          const isCurr = item.weekKey === currentWk;
+          return `
+            <div class="weight-history-row ${item.weekKey === activeWk ? 'current-week' : ''}">
+              <span>Wk ${escapeHtml(formatShortDate(item.weekKey))}${isCurr ? ' · current' : ''}</span>
+              <span class="weight-history-actions">
+                <span class="mono" style="font-weight:700;color:var(--text-primary);">${item.lbs.toFixed(1)} lbs${deltaTxt}</span>
+                <button type="button" class="weight-edit-link" data-edit-weight-week="${item.weekKey}">Edit</button>
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        homeContainer.innerHTML = `${sparkHtml}<div class="weight-history-list" style="margin-top:${sparkHtml ? '8px' : '0'};">${homeRows}</div>`;
+        homeContainer.querySelectorAll('[data-edit-weight-week]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const wk = btn.dataset.editWeightWeek;
+            editingWeightWeekKey = wk === currentWk ? null : wk;
+            renderWeeklyWeight();
+            document.getElementById('weeklyWeightInput').focus();
+          });
+        });
+
+        // Trend view read-only weekly weight trend summary
+        const first = sorted[0];
+        const last = sorted[sorted.length - 1];
+        const totalDiff = sorted.length >= 2 ? (last.lbs - first.lbs) : null;
+        const summaryLine = sorted.length >= 2
+          ? `<p class="field-hint" style="margin:6px 0 0;">${sorted.length} weeks logged · overall ${totalDiff > 0 ? '+' : ''}${totalDiff.toFixed(1)} lbs since Wk ${escapeHtml(formatShortDate(first.weekKey))}</p>`
+          : `<p class="field-hint" style="margin:0;">Wk ${escapeHtml(formatShortDate(first.weekKey))}: <strong class="mono" style="color:var(--text-primary);">${first.lbs.toFixed(1)} lbs</strong> · log another week to chart trend.</p>`;
+        trendContainer.innerHTML = `${sparkHtml}${summaryLine}`;
+      }
+
+      function saveWeeklyWeight(e) {
+        e.preventDefault();
+        const inputEl = document.getElementById('weeklyWeightInput');
+        const rawVal = inputEl.value.trim();
+        const currentWk = getWeekKey(currentDateStr);
+        const targetWk = editingWeightWeekKey || currentWk;
+
+        if (!rawVal) {
+          if (state.weeklyWeights[targetWk] !== undefined) {
+            delete state.weeklyWeights[targetWk];
+            editingWeightWeekKey = null;
+            if (saveData(state)) {
+              renderAll();
+              showToast(`Cleared weekly weight for week of ${formatShortDate(targetWk)}.`);
+            }
+          } else {
+            showToast('Enter a weight in pounds first.', 'warn');
+          }
+          return;
+        }
+
+        const num = Number(rawVal);
+        if (!Number.isFinite(num) || num < 50 || num > 600) {
+          showToast('Enter a valid weight between 50 and 600 lbs.', 'warn');
+          return;
+        }
+
+        const rounded = Math.round(num * 10) / 10;
+        state.weeklyWeights[targetWk] = rounded;
+        editingWeightWeekKey = null;
+
+        if (saveData(state)) {
+          inputEl.blur();
+          renderAll();
+          showToast(`Saved ${rounded.toFixed(1)} lbs for week of ${formatShortDate(targetWk)}.`);
+        }
+      }
+
+      function clearWeeklyWeight() {
+        const currentWk = getWeekKey(currentDateStr);
+        const targetWk = editingWeightWeekKey || currentWk;
+        if (state.weeklyWeights[targetWk] !== undefined) {
+          delete state.weeklyWeights[targetWk];
+          editingWeightWeekKey = null;
+          if (saveData(state)) {
+            renderAll();
+            showToast(`Removed weight for week of ${formatShortDate(targetWk)}.`);
+          }
+        } else {
+          editingWeightWeekKey = null;
+          renderWeeklyWeight();
         }
       }
 
@@ -2503,13 +3150,19 @@
 
         let inspectHtml = '<span>Tap or click any point on the chart to inspect that day.</span>';
         if (inspectEntry) {
-          const shoeText = getShoeNameById(inspectEntry.shoeId, inspectEntry.shoeName) || 'No shoe logged';
+          const workoutShoeText = getShoeNameById(inspectEntry.workoutShoeId, inspectEntry.workoutShoeName);
+          const allDayShoeText = getShoeNameById(inspectEntry.allDayShoeId, inspectEntry.allDayShoeName);
           const walkTxt = inspectEntry.bigHouseDay
             ? (inspectEntry.walk === 'none' ? 'Big house day' : `${walkLabel(inspectEntry.walk)} + big house day`)
             : walkLabel(inspectEntry.walk);
+          const parts = [walkTxt, inspectEntry.stretches ? 'Stretched' : 'No stretches'];
+          if (inspectEntry.hitStepGoal) parts.push('Step goal');
+          if (inspectEntry.massaged) parts.push('Massaged');
+          if (workoutShoeText) parts.push(`Workout: ${workoutShoeText}`);
+          if (allDayShoeText) parts.push(`All-day: ${allDayShoeText}`);
           inspectHtml = `
             <span><strong style="color:var(--text-primary)">${escapeHtml(formatDisplayDate(inspectEntry.date, false))}</strong> · Pain <strong class="mono" style="color:var(--text-primary)">${inspectEntry.pain}/10</strong></span>
-            <span>${escapeHtml(walkTxt)} · ${inspectEntry.stretches ? 'Stretched' : 'No stretches'} · ${escapeHtml(shoeText)}</span>
+            <span>${escapeHtml(parts.join(' · '))}</span>
           `;
         }
 
@@ -2583,7 +3236,8 @@
         list.innerHTML = entries.map(e => {
           const tier = painTier(e.pain);
           const isToday = e.date === currentDateStr;
-          const shoeText = getShoeNameById(e.shoeId, e.shoeName);
+          const workoutShoeText = getShoeNameById(e.workoutShoeId, e.workoutShoeName);
+          const allDayShoeText = getShoeNameById(e.allDayShoeId, e.allDayShoeName);
           const walkTag = e.bigHouseDay
             ? (e.walk === 'none' ? 'Big house day' : `${walkLabel(e.walk)} + Big house day`)
             : (e.walk === 'none' ? 'No walk' : `Walk: ${walkLabel(e.walk)}`);
@@ -2602,7 +3256,10 @@
                 <div class="log-meta">
                   <span class="meta-tag ${e.walk !== 'none' || e.bigHouseDay ? 'fde' : ''}">${escapeHtml(walkTag)}</span>
                   <span class="meta-tag ${e.stretches ? 'od' : ''}">${e.stretches ? 'Stretched' : 'No stretches'}</span>
-                  ${shoeText ? `<span class="meta-tag">${escapeHtml(shoeText)}</span>` : ''}
+                  ${e.hitStepGoal ? '<span class="meta-tag od">Step goal</span>' : ''}
+                  ${e.massaged ? '<span class="meta-tag od">Massaged</span>' : ''}
+                  ${workoutShoeText ? `<span class="meta-tag">Workout: ${escapeHtml(workoutShoeText)}</span>` : ''}
+                  ${allDayShoeText ? `<span class="meta-tag">All-day: ${escapeHtml(allDayShoeText)}</span>` : ''}
                 </div>
                 ${e.note ? `<div class="log-note">${escapeHtml(e.note)}</div>` : ''}
               </div>
@@ -2618,24 +3275,18 @@
         });
       }
 
-      // --- Shoes View ---
-      function renderShoes() {
-        const list = document.getElementById('shoeList');
-        const allEntries = Object.values(state.entries);
-
+      // --- Shoes & Analysis View ---
+      function buildShoeSeriesHTML(allEntries, fieldKey) {
         if (state.shoes.length === 0) {
-          list.innerHTML = '<div class="empty-state">No shoes in your matrix yet. Add one below to track footwear against morning pain.</div>';
-          return;
+          return '<div class="empty-state">No shoes in your list yet.</div>';
         }
-
-        list.innerHTML = state.shoes.map(shoe => {
-          const wornEntries = allEntries.filter(e => e.shoeId === shoe.id);
+        return state.shoes.map(shoe => {
+          const wornEntries = allEntries.filter(e => e[fieldKey] === shoe.id);
           const daysWorn = wornEntries.length;
           const sameDayAvg = daysWorn > 0
             ? (wornEntries.reduce((s, e) => s + e.pain, 0) / daysWorn).toFixed(1)
             : '—';
 
-          // Next-morning pain after wearing this shoe (key plantar fasciitis gauge)
           const nextMorningPains = [];
           for (const e of wornEntries) {
             const nextDate = addDaysStr(e.date, 1);
@@ -2655,12 +3306,8 @@
             <div class="shoe-row">
               <div class="shoe-row-head">
                 <div>
-                  <h3 class="shoe-name">${escapeHtml(shoe.name)}</h3>
+                  <h4 class="shoe-name">${escapeHtml(shoe.name)}</h4>
                   ${shoe.notes ? `<p class="shoe-notes">${escapeHtml(shoe.notes)}</p>` : ''}
-                </div>
-                <div class="shoe-actions">
-                  <button type="button" class="btn btn-secondary btn-sm" data-edit-shoe="${escapeHtml(shoe.id)}">Edit</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-remove-shoe="${escapeHtml(shoe.id)}">Remove</button>
                 </div>
               </div>
               <div class="shoe-metrics">
@@ -2670,7 +3317,7 @@
                 </div>
                 <div>
                   <div class="shoe-metric-val">${sameDayAvg}</div>
-                  <div class="shoe-metric-lbl">Same-Day Pain</div>
+                  <div class="shoe-metric-lbl">Same-AM Pain</div>
                 </div>
                 <div>
                   <div class="shoe-metric-val" style="${nextColor}">${nextMorningAvg}</div>
@@ -2680,6 +3327,93 @@
             </div>
           `;
         }).join('');
+      }
+
+      function buildInterventionCellHTML(label, pains) {
+        const n = pains.length;
+        const avgStr = n > 0
+          ? (pains.reduce((s, p) => s + p, 0) / n).toFixed(1)
+          : '—';
+        const colorStyle = n === 0
+          ? ''
+          : Number(avgStr) <= 3.0 ? 'color:var(--od-bright)' : Number(avgStr) <= 6.0 ? 'color:var(--fde-bright)' : 'color:var(--rust-bright)';
+        const lowDataNote = n < 3 ? '<span class="comparison-note">not enough data yet</span>' : '';
+
+        return `
+          <div class="comparison-cell">
+            <span class="comparison-cell-lbl">${escapeHtml(label)}</span>
+            <div class="comparison-cell-val">
+              <span class="comparison-avg" style="${colorStyle}">${avgStr}</span>
+              <span class="comparison-n">(n = ${n})</span>
+            </div>
+            ${lowDataNote}
+          </div>
+        `;
+      }
+
+      function renderShoes() {
+        const allEntries = Object.values(state.entries);
+
+        // 1. Separate footwear analysis series (Workout shoes vs All-day shoes)
+        document.getElementById('workoutShoeAnalysisList').innerHTML =
+          buildShoeSeriesHTML(allEntries, 'workoutShoeId');
+        document.getElementById('allDayShoeAnalysisList').innerHTML =
+          buildShoeSeriesHTML(allEntries, 'allDayShoeId');
+
+        // 2. Intervention comparisons (next-morning pain: checked vs unchecked)
+        const stepYes = [];
+        const stepNo = [];
+        const massagedYes = [];
+        const massagedNo = [];
+
+        for (const e of allEntries) {
+          const nextEntry = state.entries[addDaysStr(e.date, 1)];
+          if (!nextEntry) continue;
+          if (e.hitStepGoal) stepYes.push(nextEntry.pain);
+          else stepNo.push(nextEntry.pain);
+
+          if (e.massaged) massagedYes.push(nextEntry.pain);
+          else massagedNo.push(nextEntry.pain);
+        }
+
+        document.getElementById('interventionAnalysisGrid').innerHTML = `
+          <div class="comparison-card">
+            <h3 class="comparison-title">Step Goal</h3>
+            <div class="comparison-pair">
+              ${buildInterventionCellHTML('Hit step goal', stepYes)}
+              ${buildInterventionCellHTML('Not checked', stepNo)}
+            </div>
+          </div>
+          <div class="comparison-card">
+            <h3 class="comparison-title">Massaged</h3>
+            <div class="comparison-pair">
+              ${buildInterventionCellHTML('Massaged', massagedYes)}
+              ${buildInterventionCellHTML('Not checked', massagedNo)}
+            </div>
+          </div>
+        `;
+
+        // 3. Editable shared shoe list
+        const list = document.getElementById('shoeList');
+        if (state.shoes.length === 0) {
+          list.innerHTML = '<div class="empty-state">No shoes in your list yet. Add one below to use in daily check-ins.</div>';
+          return;
+        }
+
+        list.innerHTML = state.shoes.map(shoe => `
+          <div class="shoe-row">
+            <div class="shoe-row-head">
+              <div>
+                <h4 class="shoe-name">${escapeHtml(shoe.name)}</h4>
+                ${shoe.notes ? `<p class="shoe-notes">${escapeHtml(shoe.notes)}</p>` : ''}
+              </div>
+              <div class="shoe-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-edit-shoe="${escapeHtml(shoe.id)}">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" data-remove-shoe="${escapeHtml(shoe.id)}">Remove</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
 
         list.querySelectorAll('[data-edit-shoe]').forEach(btn => {
           btn.addEventListener('click', () => openShoeModal(btn.dataset.editShoe));
@@ -2693,6 +3427,7 @@
       function renderDataView() {
         document.getElementById('dataEntriesCount').textContent = String(Object.keys(state.entries).length);
         document.getElementById('dataShoesCount').textContent = String(state.shoes.length);
+        document.getElementById('dataWeightsCount').textContent = String(Object.keys(state.weeklyWeights || {}).length);
 
         const lastExportEl = document.getElementById('lastExportLabel');
         if (state.lastExportAt) {
@@ -2740,8 +3475,12 @@
           walk: draft.walk,
           bigHouseDay: draft.bigHouseDay,
           stretches: draft.stretches,
-          shoeId: draft.shoeId,
-          shoeName: getShoeNameById(draft.shoeId, ''),
+          workoutShoeId: draft.workoutShoeId,
+          workoutShoeName: getShoeNameById(draft.workoutShoeId, ''),
+          allDayShoeId: draft.allDayShoeId,
+          allDayShoeName: getShoeNameById(draft.allDayShoeId, ''),
+          hitStepGoal: Boolean(draft.hitStepGoal),
+          massaged: Boolean(draft.massaged),
           note: draft.note,
           updatedAt: new Date().toISOString()
         };
@@ -2766,7 +3505,10 @@
             walk: e.walk,
             bigHouseDay: e.bigHouseDay,
             stretches: e.stretches,
-            shoeId: e.shoeId,
+            hitStepGoal: Boolean(e.hitStepGoal),
+            massaged: Boolean(e.massaged),
+            workoutShoeId: e.workoutShoeId || null,
+            allDayShoeId: e.allDayShoeId || null,
             note: e.note || ''
           };
           document.getElementById('entryModalTitle').textContent = `Edit ${formatShortDate(e.date)}`;
@@ -2780,7 +3522,10 @@
             walk: 'none',
             bigHouseDay: false,
             stretches: true,
-            shoeId: null,
+            hitStepGoal: false,
+            massaged: false,
+            workoutShoeId: null,
+            allDayShoeId: null,
             note: ''
           };
           document.getElementById('entryModalTitle').textContent = 'Log Past Day';
@@ -2843,12 +3588,30 @@
           btn.setAttribute('aria-pressed', String(isSelected));
         });
 
-        // Shoes
+        // Interventions
+        const modalStepToggle = document.getElementById('modalStepGoalToggle');
+        modalStepToggle.classList.toggle('active', modalDraft.hitStepGoal);
+        modalStepToggle.setAttribute('aria-pressed', String(modalDraft.hitStepGoal));
+
+        const modalMassagedToggle = document.getElementById('modalMassagedToggle');
+        modalMassagedToggle.classList.toggle('active', modalDraft.massaged);
+        modalMassagedToggle.setAttribute('aria-pressed', String(modalDraft.massaged));
+
+        // Workout & All-day shoes
         renderShoePickerInto(
-          document.getElementById('modalShoePicker'),
-          modalDraft.shoeId,
+          document.getElementById('modalWorkoutShoePicker'),
+          modalDraft.workoutShoeId,
           (id) => {
-            modalDraft.shoeId = modalDraft.shoeId === id ? null : id;
+            modalDraft.workoutShoeId = modalDraft.workoutShoeId === id ? null : id;
+            renderModalFields();
+          }
+        );
+
+        renderShoePickerInto(
+          document.getElementById('modalAllDayShoePicker'),
+          modalDraft.allDayShoeId,
+          (id) => {
+            modalDraft.allDayShoeId = modalDraft.allDayShoeId === id ? null : id;
             renderModalFields();
           }
         );
@@ -2894,8 +3657,12 @@
           walk: modalDraft.walk,
           bigHouseDay: modalDraft.bigHouseDay,
           stretches: modalDraft.stretches,
-          shoeId: modalDraft.shoeId,
-          shoeName: getShoeNameById(modalDraft.shoeId, ''),
+          workoutShoeId: modalDraft.workoutShoeId,
+          workoutShoeName: getShoeNameById(modalDraft.workoutShoeId, ''),
+          allDayShoeId: modalDraft.allDayShoeId,
+          allDayShoeName: getShoeNameById(modalDraft.allDayShoeId, ''),
+          hitStepGoal: Boolean(modalDraft.hitStepGoal),
+          massaged: Boolean(modalDraft.massaged),
           note: noteVal,
           updatedAt: new Date().toISOString()
         };
@@ -2979,10 +3746,13 @@
         shoe.name = name;
         shoe.notes = notes;
 
-        // Keep shoeName snapshot fresh on linked entries
+        // Keep shoe name snapshots fresh on linked entries (both workout & all-day)
         for (const entry of Object.values(state.entries)) {
-          if (entry.shoeId === shoe.id) {
-            entry.shoeName = name;
+          if (entry.workoutShoeId === shoe.id) {
+            entry.workoutShoeName = name;
+          }
+          if (entry.allDayShoeId === shoe.id) {
+            entry.allDayShoeName = name;
           }
         }
 
@@ -2996,21 +3766,26 @@
       function removeShoe(shoeId) {
         const shoe = state.shoes.find(s => s.id === shoeId);
         if (!shoe) return;
-        const usedCount = Object.values(state.entries).filter(e => e.shoeId === shoeId).length;
+        const usedCount = Object.values(state.entries)
+          .filter(e => e.workoutShoeId === shoeId || e.allDayShoeId === shoeId).length;
         const extra = usedCount > 0
           ? `\n\nPast log entries (${usedCount}) will keep "${shoe.name}" recorded for reference.`
           : '';
-        if (!confirm(`Remove "${shoe.name}" from your shoe matrix?${extra}`)) return;
+        if (!confirm(`Remove "${shoe.name}" from your shoe list?${extra}`)) return;
 
-        // Preserve shoeName snapshot before removing
+        // Preserve shoe name snapshots before removing
         for (const entry of Object.values(state.entries)) {
-          if (entry.shoeId === shoeId && !entry.shoeName) {
-            entry.shoeName = shoe.name;
+          if (entry.workoutShoeId === shoeId && !entry.workoutShoeName) {
+            entry.workoutShoeName = shoe.name;
+          }
+          if (entry.allDayShoeId === shoeId && !entry.allDayShoeName) {
+            entry.allDayShoeName = shoe.name;
           }
         }
 
         state.shoes = state.shoes.filter(s => s.id !== shoeId);
-        if (draft.shoeId === shoeId) draft.shoeId = null;
+        if (draft.workoutShoeId === shoeId) draft.workoutShoeId = null;
+        if (draft.allDayShoeId === shoeId) draft.allDayShoeId = null;
 
         if (saveData(state)) {
           renderAll();
@@ -3031,6 +3806,7 @@
           version: 1,
           shoes: state.shoes,
           entries: state.entries,
+          weeklyWeights: state.weeklyWeights || {},
           lastExportAt: nowIso
         };
 
@@ -3054,22 +3830,24 @@
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (!parsed || typeof parsed !== 'object' || (!parsed.entries && !parsed.shoes)) {
+            if (!parsed || typeof parsed !== 'object' || (!parsed.entries && !parsed.shoes && !parsed.weeklyWeights)) {
               showToast('That file does not look like a valid marathon tracker backup.', 'error');
               return;
             }
             const restored = normalizeData(parsed);
             const entryCount = Object.keys(restored.entries).length;
             const shoeCount = restored.shoes.length;
-            const msg = `Restore backup with ${entryCount} check-in${entryCount === 1 ? '' : 's'} and ${shoeCount} shoe${shoeCount === 1 ? '' : 's'}?\n\nThis replaces your current data in ${STORAGE_KEY}.`;
+            const weightCount = Object.keys(restored.weeklyWeights || {}).length;
+            const msg = `Restore backup with ${entryCount} check-in${entryCount === 1 ? '' : 's'}, ${shoeCount} shoe${shoeCount === 1 ? '' : 's'}, and ${weightCount} weekly weight${weightCount === 1 ? '' : 's'}?\n\nThis replaces your current data in ${STORAGE_KEY}.`;
             if (!confirm(msg)) return;
 
             state = restored;
             if (saveData(state)) {
               draft = createDraftForToday();
+              editingWeightWeekKey = null;
               selectedChartDate = null;
               renderAll();
-              showToast(`Restored ${entryCount} check-ins and ${shoeCount} shoes.`);
+              showToast(`Restored ${entryCount} check-ins, ${shoeCount} shoes, and ${weightCount} weekly weights.`);
             }
           } catch (err) {
             console.error(err);
@@ -3083,11 +3861,12 @@
       }
 
       function resetAllData() {
-        if (!confirm('Reset all check-ins and restore default shoes? Make sure you have exported a JSON backup first.')) return;
-        if (!confirm('Final confirmation: permanently erase all logged check-ins on this device?')) return;
+        if (!confirm('Reset all check-ins, weekly weights, and restore default shoes? Make sure you have exported a JSON backup first.')) return;
+        if (!confirm('Final confirmation: permanently erase all logged data on this device?')) return;
         state = createDefaultData();
         if (saveData(state)) {
           draft = createDraftForToday();
+          editingWeightWeekKey = null;
           selectedChartDate = null;
           renderAll();
           showToast('All data reset to defaults.');
@@ -3107,6 +3886,16 @@
           renderCheckinForm();
         });
 
+        document.getElementById('stepGoalToggle').addEventListener('click', () => {
+          draft.hitStepGoal = !draft.hitStepGoal;
+          renderCheckinForm();
+        });
+
+        document.getElementById('massagedToggle').addEventListener('click', () => {
+          draft.massaged = !draft.massaged;
+          renderCheckinForm();
+        });
+
         document.querySelectorAll('#stretchGrid [data-stretch]').forEach(btn => {
           btn.addEventListener('click', () => {
             draft.stretches = btn.dataset.stretch === 'true';
@@ -3119,6 +3908,10 @@
         });
 
         document.getElementById('saveCheckinBtn').addEventListener('click', saveTodayCheckin);
+
+        // Weekly weight (attached to Weekly Summary)
+        document.getElementById('weeklyWeightForm').addEventListener('submit', saveWeeklyWeight);
+        document.getElementById('clearWeeklyWeightBtn').addEventListener('click', clearWeeklyWeight);
 
         // Chart Range Switchers
         document.querySelectorAll('.range-btn').forEach(btn => {
@@ -3138,6 +3931,14 @@
         });
         document.getElementById('modalBigHouseToggle').addEventListener('click', () => {
           modalDraft.bigHouseDay = !modalDraft.bigHouseDay;
+          renderModalFields();
+        });
+        document.getElementById('modalStepGoalToggle').addEventListener('click', () => {
+          modalDraft.hitStepGoal = !modalDraft.hitStepGoal;
+          renderModalFields();
+        });
+        document.getElementById('modalMassagedToggle').addEventListener('click', () => {
+          modalDraft.massaged = !modalDraft.massaged;
           renderModalFields();
         });
         document.querySelectorAll('#modalStretchGrid [data-modal-stretch]').forEach(btn => {
