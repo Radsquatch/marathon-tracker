@@ -1281,6 +1281,72 @@
       margin-top: 4px;
     }
 
+    /* Cloud Sync & Corrupt-Data Protection */
+    .corrupt-banner {
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--rust-bg);
+      border: 1px solid var(--rust-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .corrupt-banner-text {
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .corrupt-banner-text strong {
+      color: var(--rust-bright);
+    }
+
+    .corrupt-banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .corrupt-note-card {
+      border-color: var(--rust-border);
+      background: linear-gradient(180deg, rgba(163, 93, 79, 0.12), var(--bg-surface) 70%);
+    }
+
+    .sync-status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .sync-status-grid .stat-value {
+      font-size: 1.05rem;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .sync-form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sync-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sync-hint {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
     /* Empty State */
     .empty-state {
       padding: 28px 16px;
@@ -1570,6 +1636,26 @@
         grid-template-columns: 1fr 1fr;
       }
 
+      .sync-status-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+
+      .sync-form-row {
+        flex-direction: row;
+        align-items: stretch;
+      }
+
+      .sync-form-row .text-input {
+        flex: 1;
+      }
+
+      .corrupt-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
       .add-shoe-form {
         display: grid;
         grid-template-columns: 1.3fr 1.2fr auto;
@@ -1631,6 +1717,15 @@
   </header>
 
   <main class="app-main">
+    <!-- One-time Corrupt-Data Recovery Banner -->
+    <div class="corrupt-banner" id="corruptDataBanner" role="alert" style="display:none;">
+      <div class="corrupt-banner-text" id="corruptBannerText"></div>
+      <div class="corrupt-banner-actions">
+        <button type="button" class="btn btn-fde btn-sm" id="corruptBannerDownloadBtn">Download data backup</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="corruptBannerDismissBtn">Dismiss</button>
+      </div>
+    </div>
+
     <!-- HOME VIEW -->
     <section class="view active" id="view-home" aria-label="Home">
       <div class="home-top-grid">
@@ -1977,6 +2072,68 @@
 
     <!-- DATA VIEW (NEVER-LOSE-IT KIT) -->
     <section class="view" id="view-data" aria-label="Data">
+      <!-- Persistent Corrupt-Data Recovery Note (shown whenever a backup key exists) -->
+      <div class="card corrupt-note-card" id="corruptBackupCard" style="display:none;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Corrupt Data Backup Preserved</h2>
+            <p class="card-subtitle" id="corruptCardSubtitle">Unparseable data was backed up before starting fresh.</p>
+          </div>
+          <span class="badge badge-rust">Action advised</span>
+        </div>
+        <div class="phase-strip" style="margin-top:0;">
+          <div class="phase-text" id="corruptCardDetail"></div>
+          <button type="button" class="btn btn-fde btn-sm" id="corruptCardDownloadBtn">Download data backup</button>
+        </div>
+      </div>
+
+      <!-- Cloud Sync Section -->
+      <div class="card" id="cloudSyncCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Cloud Sync</h2>
+            <p class="card-subtitle">Whole-state passphrase sync across devices. Fully usable offline when disconnected.</p>
+          </div>
+          <span class="badge" id="syncHeaderBadge">Not enabled</span>
+        </div>
+
+        <div class="sync-status-grid">
+          <div class="stat-box">
+            <div class="stat-value" id="syncEnabledVal">Not enabled</div>
+            <div class="stat-label">Sync State</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value mono" id="syncIdPrefixVal">—</div>
+            <div class="stat-label">Sync ID Prefix</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="syncStatusVal">—</div>
+            <div class="stat-label">Status</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="syncLastTimeVal">Never</div>
+            <div class="stat-label">Last Synced</div>
+          </div>
+        </div>
+
+        <div id="syncSetupSection">
+          <form class="sync-form-row" id="enableSyncForm" autocomplete="off">
+            <label class="sr-only" for="syncPassphraseInput">Sync passphrase</label>
+            <input type="password" id="syncPassphraseInput" class="text-input" autocomplete="new-password" minlength="4" placeholder="Enter passphrase (min 4 characters)">
+            <button type="submit" class="btn btn-primary" id="enableSyncBtn">Enable Sync</button>
+          </form>
+          <p class="sync-hint">Enable first on the device holding your real log — if no cloud copy exists it uploads as rev 1; other devices adopt from cloud. The passphrase stays only on this device.</p>
+        </div>
+
+        <div id="syncActiveSection" style="display:none;">
+          <div class="sync-actions-row">
+            <button type="button" class="btn btn-fde btn-sm" id="syncNowBtn">Sync Now</button>
+            <button type="button" class="btn btn-danger btn-sm" id="disableSyncBtn">Disable Sync</button>
+          </div>
+          <p class="sync-hint" id="syncActiveHint">Every save syncs automatically. Disabling stops syncing and forgets the passphrase on this device — local data stays.</p>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <div>
@@ -2226,6 +2383,33 @@
       const STORAGE_KEY = 'marathon_tracker_v1';
       const RACE_DATE = '2027-10-02'; // Saturday, October 2, 2027
 
+      // Cloud Sync configuration (stack-standard passphrase sync — Firebase RTDB REST)
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyDSMbghFvaU0v1Hn-AD1Kr0NI280RRo2Vk',
+        databaseURL: 'https://squatch-fleet-default-rtdb.firebaseio.com'
+      };
+      const SYNC_SALT = 'marathon-v1:';
+      const SYNC_PASS_KEY = 'marathon_tracker_sync_pass';
+      const SYNC_META_KEY = 'marathon_tracker_sync_meta';
+      const SYNC_MIN_PASS_LEN = 4;
+      const SYNC_PUSH_DEBOUNCE_MS = 250;
+
+      // Corrupt-data protection keys
+      const CORRUPT_BACKUP_PREFIX = 'marathon_tracker_v1_backup_';
+      const CORRUPT_META_KEY = 'marathon_tracker_corrupt_meta';
+
+      const sync = {
+        enabled: false,
+        hash: '',
+        status: 'off', // 'off' | 'syncing' | 'synced' | 'offline' | 'error'
+        statusDetail: '',
+        lastSyncAt: null,
+        pushTimer: null,
+        pendingPush: false,
+        pullSeq: 0
+      };
+      let latestInMemoryCorruptBackup = null;
+
       const WALK_OPTIONS = [
         { value: 'none', label: 'None', minutes: 0 },
         { value: '15', label: '15 min', minutes: 15 },
@@ -2310,24 +2494,339 @@
           shoes: DEFAULT_SHOES.map(s => ({ ...s })),
           entries: {},
           weeklyWeights: {},
-          lastExportAt: null
+          lastExportAt: null,
+          _rev: 0,
+          _updatedAt: null
         };
       }
 
-      // --- Persistence ---
-      function loadData() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            const initial = createDefaultData();
-            saveData(initial);
-            return initial;
+      // --- Deterministic Pure-JS SHA-256 (works identically on https://, localhost, and file://) ---
+      function sha256Hex(inputStr) {
+        const str = String(inputStr);
+        const utf8 = [];
+        for (let i = 0; i < str.length; i++) {
+          let code = str.charCodeAt(i);
+          if (code < 0x80) {
+            utf8.push(code);
+          } else if (code < 0x800) {
+            utf8.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+          } else if (code < 0xd800 || code >= 0xe000) {
+            utf8.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+          } else {
+            i++;
+            code = 0x10000 + (((code & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+            utf8.push(
+              0xf0 | (code >> 18),
+              0x80 | ((code >> 12) & 0x3f),
+              0x80 | ((code >> 6) & 0x3f),
+              0x80 | (code & 0x3f)
+            );
           }
+        }
+        const K = [
+          0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+          0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+          0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+          0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+          0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+          0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+          0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+          0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ];
+        const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+        const bitLen = utf8.length * 8;
+        const totalWords = (((bitLen + 64) >> 9) + 1) << 4;
+        const words = new Array(totalWords).fill(0);
+        for (let i = 0; i < utf8.length; i++) {
+          words[i >> 2] |= (utf8[i] & 0xff) << (24 - (i % 4) * 8);
+        }
+        words[bitLen >> 5] |= 0x80 << (24 - (bitLen % 32));
+        words[totalWords - 2] = Math.floor(bitLen / 0x100000000);
+        words[totalWords - 1] = bitLen >>> 0;
+
+        let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        const W = new Array(64);
+
+        for (let i = 0; i < words.length; i += 16) {
+          let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+          for (let t = 0; t < 64; t++) {
+            if (t < 16) {
+              W[t] = words[i + t] | 0;
+            } else {
+              const g0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+              const g1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+              W[t] = (W[t - 16] + g0 + W[t - 7] + g1) | 0;
+            }
+            const s1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ (~e & g);
+            const temp1 = (h + s1 + ch + K[t] + W[t]) | 0;
+            const s0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (s0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + temp1) | 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+          }
+          h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+          h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+        }
+        const toHex = (n) => (n >>> 0).toString(16).padStart(8, '0');
+        return toHex(h0) + toHex(h1) + toHex(h2) + toHex(h3) + toHex(h4) + toHex(h5) + toHex(h6) + toHex(h7);
+      }
+
+      function deriveSyncHash(passphrase) {
+        return sha256Hex(SYNC_SALT + String(passphrase));
+      }
+
+      function getSyncEndpointUrl(hashHex) {
+        return `${FIREBASE_CONFIG.databaseURL}/fleets/marathon-${hashHex}.json`;
+      }
+
+      function stableStringify(val) {
+        if (val === null || typeof val !== 'object') return JSON.stringify(val);
+        if (Array.isArray(val)) return '[' + val.map(stableStringify).join(',') + ']';
+        const keys = Object.keys(val).sort();
+        const parts = [];
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (typeof val[k] !== 'undefined') {
+            parts.push(JSON.stringify(k) + ':' + stableStringify(val[k]));
+          }
+        }
+        return '{' + parts.join(',') + '}';
+      }
+
+      function computeContentHash(stateObj) {
+        const norm = normalizeData(stateObj);
+        const comparable = {
+          version: norm.version,
+          shoes: norm.shoes,
+          entries: norm.entries,
+          weeklyWeights: norm.weeklyWeights,
+          lastExportAt: norm.lastExportAt
+        };
+        return sha256Hex(stableStringify(comparable));
+      }
+
+      function isValidStateObject(obj) {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+        const hasKnownField =
+          Object.prototype.hasOwnProperty.call(obj, 'version') ||
+          Object.prototype.hasOwnProperty.call(obj, 'shoes') ||
+          Object.prototype.hasOwnProperty.call(obj, 'entries') ||
+          Object.prototype.hasOwnProperty.call(obj, 'weeklyWeights') ||
+          Object.prototype.hasOwnProperty.call(obj, '_rev');
+        if (!hasKnownField) return false;
+        if (obj.shoes !== undefined && !Array.isArray(obj.shoes)) return false;
+        if (obj.entries !== undefined && (obj.entries === null || typeof obj.entries !== 'object')) return false;
+        if (obj.weeklyWeights !== undefined && (obj.weeklyWeights === null || typeof obj.weeklyWeights !== 'object' || Array.isArray(obj.weeklyWeights))) return false;
+        return true;
+      }
+
+      // --- Corrupt-Data Protection (never silently overwrite) ---
+      function formatBackupTimestamp(d = new Date()) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+      }
+
+      function loadCorruptBackupMeta() {
+        try {
+          const raw = localStorage.getItem(CORRUPT_META_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return {
+                records: Array.isArray(parsed.records) ? parsed.records : [],
+                bannerDismissedForKey: typeof parsed.bannerDismissedForKey === 'string' ? parsed.bannerDismissedForKey : null
+              };
+            }
+          }
+        } catch (e) {}
+        return { records: [], bannerDismissedForKey: null };
+      }
+
+      function saveCorruptBackupMeta(meta) {
+        try {
+          localStorage.setItem(CORRUPT_META_KEY, JSON.stringify(meta));
+        } catch (e) {}
+      }
+
+      function backupCorruptRawData(rawStr, source = 'local') {
+        const ts = formatBackupTimestamp();
+        let key = `${CORRUPT_BACKUP_PREFIX}${ts}`;
+        let suffix = 1;
+        let persisted = false;
+        try {
+          while (localStorage.getItem(key) !== null) {
+            suffix++;
+            key = `${CORRUPT_BACKUP_PREFIX}${ts}_${suffix}`;
+          }
+          localStorage.setItem(key, String(rawStr));
+          persisted = true;
+        } catch (err) {
+          console.error('Could not store corrupt data backup in localStorage:', err);
+        }
+        const savedAt = new Date().toISOString();
+        latestInMemoryCorruptBackup = { key, source, raw: String(rawStr), savedAt, persisted };
+        const meta = loadCorruptBackupMeta();
+        meta.records = meta.records.filter(r => r && r.key !== key);
+        meta.records.unshift({ key, source, savedAt, bytes: String(rawStr).length });
+        if (meta.records.length > 10) meta.records = meta.records.slice(0, 10);
+        meta.bannerDismissedForKey = null;
+        saveCorruptBackupMeta(meta);
+        return { key, persisted };
+      }
+
+      function getCorruptBackups() {
+        const meta = loadCorruptBackupMeta();
+        const metaByKey = {};
+        for (const r of meta.records) {
+          if (r && r.key) metaByKey[r.key] = r;
+        }
+        const found = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(CORRUPT_BACKUP_PREFIX)) {
+              const val = localStorage.getItem(k) || '';
+              const info = metaByKey[k] || {};
+              found.push({
+                key: k,
+                source: info.source || 'local',
+                savedAt: info.savedAt || null,
+                bytes: val.length
+              });
+            }
+          }
+        } catch (e) {}
+        if (latestInMemoryCorruptBackup && !found.some(b => b.key === latestInMemoryCorruptBackup.key)) {
+          found.unshift({
+            key: latestInMemoryCorruptBackup.key,
+            source: latestInMemoryCorruptBackup.source,
+            savedAt: latestInMemoryCorruptBackup.savedAt,
+            bytes: latestInMemoryCorruptBackup.raw.length
+          });
+        }
+        found.sort((a, b) => b.key.localeCompare(a.key));
+        return found;
+      }
+
+      function downloadCorruptBackup(specificKey = null) {
+        const backups = getCorruptBackups();
+        const targetKey = specificKey || (backups[0] && backups[0].key);
+        if (!targetKey) {
+          showToast('No corrupt data backup found.', 'warn');
+          return;
+        }
+        let raw = null;
+        try {
+          raw = localStorage.getItem(targetKey);
+        } catch (e) {}
+        if (raw === null && latestInMemoryCorruptBackup && latestInMemoryCorruptBackup.key === targetKey) {
+          raw = latestInMemoryCorruptBackup.raw;
+        }
+        if (raw === null) {
+          showToast('Could not read the saved backup key.', 'error');
+          return;
+        }
+        const blob = new Blob([raw], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${targetKey}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Corrupt data backup downloaded.');
+      }
+
+      function dismissCorruptBanner() {
+        const backups = getCorruptBackups();
+        const meta = loadCorruptBackupMeta();
+        if (backups[0]) {
+          meta.bannerDismissedForKey = backups[0].key;
+          saveCorruptBackupMeta(meta);
+        }
+        renderCorruptRecoveryUI();
+      }
+
+      function renderCorruptRecoveryUI() {
+        const backups = getCorruptBackups();
+        const meta = loadCorruptBackupMeta();
+        const banner = document.getElementById('corruptDataBanner');
+        const bannerText = document.getElementById('corruptBannerText');
+        const card = document.getElementById('corruptBackupCard');
+        const cardSubtitle = document.getElementById('corruptCardSubtitle');
+        const cardDetail = document.getElementById('corruptCardDetail');
+
+        if (!banner || !card) return;
+
+        if (backups.length === 0) {
+          banner.style.display = 'none';
+          card.style.display = 'none';
+          return;
+        }
+
+        const latest = backups[0];
+        const sourceLabel = latest.source === 'cloud' ? 'synced cloud data' : 'local saved data';
+        const showBanner = meta.bannerDismissedForKey !== latest.key;
+        if (showBanner) {
+          bannerText.innerHTML = latest.source === 'cloud'
+            ? `<strong>Corrupt cloud sync data detected.</strong> The raw payload was copied to <span class="mono">${escapeHtml(latest.key)}</span> and your local log was left intact.`
+            : `<strong>Corrupt local data detected.</strong> Your previous raw data was copied to <span class="mono">${escapeHtml(latest.key)}</span> before starting fresh.`;
+          banner.style.display = 'flex';
+        } else {
+          banner.style.display = 'none';
+        }
+
+        cardSubtitle.textContent = backups.length === 1
+          ? `1 preserved raw backup from ${sourceLabel} (never overwritten).`
+          : `${backups.length} preserved raw backups stored locally (latest from ${sourceLabel}).`;
+        cardDetail.innerHTML = `Latest backup key: <strong class="mono">${escapeHtml(latest.key)}</strong> (${latest.bytes.toLocaleString()} bytes). Download a copy before clearing browser storage.`;
+        card.style.display = 'block';
+      }
+
+      // --- Persistence ---
+      function saveLocalOnly(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          return true;
+        } catch (err) {
+          console.error('Failed to save data:', err);
+          showToast('Could not save to localStorage (storage full or restricted).', 'error');
+          return false;
+        }
+      }
+
+      function loadData() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY);
+        } catch (err) {
+          console.error('Failed to access localStorage:', err);
+          return createDefaultData();
+        }
+        if (!raw) {
+          const initial = createDefaultData();
+          saveLocalOnly(initial);
+          return initial;
+        }
+        try {
           const parsed = JSON.parse(raw);
+          if (!isValidStateObject(parsed)) {
+            throw new Error('Stored data is not a valid tracker object');
+          }
           return normalizeData(parsed);
         } catch (err) {
-          console.error('Failed to load tracker data:', err);
-          return createDefaultData();
+          console.error('Corrupt tracker data detected; preserving raw backup:', err);
+          const backup = backupCorruptRawData(raw, 'local');
+          const fresh = createDefaultData();
+          // Only overwrite STORAGE_KEY after raw string was safely copied to backup key
+          if (backup.persisted) {
+            saveLocalOnly(fresh);
+          }
+          return fresh;
         }
       }
 
@@ -2389,24 +2888,374 @@
           }
         }
 
+        const revNum = Number(raw._rev);
+        const safeRev = Number.isInteger(revNum) && revNum >= 0 ? revNum : 0;
+
         return {
           version: 1,
           shoes,
           entries,
           weeklyWeights,
-          lastExportAt: typeof raw.lastExportAt === 'string' ? raw.lastExportAt : null
+          lastExportAt: typeof raw.lastExportAt === 'string' ? raw.lastExportAt : null,
+          _rev: safeRev,
+          _updatedAt: typeof raw._updatedAt === 'string' ? raw._updatedAt : null
         };
       }
 
       function saveData(data) {
+        if (sync.enabled) {
+          const curRev = Number.isInteger(data._rev) && data._rev >= 0 ? data._rev : 0;
+          data._rev = curRev + 1;
+          data._updatedAt = new Date().toISOString();
+        }
+        const ok = saveLocalOnly(data);
+        if (ok && sync.enabled) {
+          scheduleCloudPush();
+        }
+        return ok;
+      }
+
+      // --- Cloud Sync Engine (Firebase RTDB REST, passphrase-derived path) ---
+      function loadSyncMeta() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-          return true;
-        } catch (err) {
-          console.error('Failed to save data:', err);
-          showToast('Could not save to localStorage (storage full or restricted).', 'error');
+          const raw = localStorage.getItem(SYNC_META_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              sync.lastSyncAt = typeof parsed.lastSyncAt === 'string' ? parsed.lastSyncAt : null;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveSyncMeta() {
+        try {
+          localStorage.setItem(SYNC_META_KEY, JSON.stringify({
+            lastSyncAt: sync.lastSyncAt || null
+          }));
+        } catch (e) {}
+      }
+
+      function formatSyncTimestamp(isoStr) {
+        if (!isoStr) return 'Never';
+        const dt = new Date(isoStr);
+        if (isNaN(dt.getTime())) return isoStr;
+        return dt.toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        });
+      }
+
+      function setSyncStatus(status, detail = '') {
+        sync.status = status;
+        sync.statusDetail = detail;
+        renderSyncUI();
+      }
+
+      function renderSyncUI() {
+        const badge = document.getElementById('syncHeaderBadge');
+        const enabledVal = document.getElementById('syncEnabledVal');
+        const idPrefixVal = document.getElementById('syncIdPrefixVal');
+        const statusVal = document.getElementById('syncStatusVal');
+        const lastTimeVal = document.getElementById('syncLastTimeVal');
+        const setupSec = document.getElementById('syncSetupSection');
+        const activeSec = document.getElementById('syncActiveSection');
+        const activeHint = document.getElementById('syncActiveHint');
+        if (!badge) return;
+
+        if (!sync.enabled) {
+          badge.className = 'badge';
+          badge.textContent = 'Not enabled';
+          enabledVal.textContent = 'Not enabled';
+          enabledVal.className = 'stat-value';
+          idPrefixVal.textContent = '—';
+          statusVal.textContent = '—';
+          statusVal.className = 'stat-value';
+          lastTimeVal.textContent = 'Never';
+          setupSec.style.display = 'block';
+          activeSec.style.display = 'none';
+          return;
+        }
+
+        enabledVal.textContent = 'Enabled';
+        enabledVal.className = 'stat-value od';
+        idPrefixVal.textContent = sync.hash ? sync.hash.slice(0, 8) : '—';
+        lastTimeVal.textContent = formatSyncTimestamp(sync.lastSyncAt);
+        setupSec.style.display = 'none';
+        activeSec.style.display = 'block';
+
+        if (sync.status === 'synced') {
+          badge.className = 'badge badge-od';
+          badge.innerHTML = '<span class="status-dot"></span>Synced';
+          statusVal.textContent = 'Synced';
+          statusVal.className = 'stat-value od';
+        } else if (sync.status === 'syncing') {
+          badge.className = 'badge badge-fde';
+          badge.innerHTML = '<span class="status-dot"></span>Syncing…';
+          statusVal.textContent = 'Syncing…';
+          statusVal.className = 'stat-value fde';
+        } else if (sync.status === 'offline') {
+          badge.className = 'badge badge-fde';
+          badge.innerHTML = '<span class="status-dot"></span>Offline';
+          statusVal.textContent = 'Offline';
+          statusVal.className = 'stat-value fde';
+        } else if (sync.status === 'error') {
+          badge.className = 'badge badge-rust';
+          badge.innerHTML = '<span class="status-dot"></span>Error';
+          statusVal.textContent = 'Error';
+          statusVal.className = 'stat-value rust';
+        } else {
+          badge.className = 'badge';
+          badge.textContent = 'Enabled';
+          statusVal.textContent = '—';
+          statusVal.className = 'stat-value';
+        }
+
+        if (activeHint) {
+          activeHint.textContent = sync.statusDetail
+            ? `${sync.statusDetail} · Disabling stops syncing and forgets the passphrase on this device — local data stays.`
+            : 'Every save syncs automatically. Disabling stops syncing and forgets the passphrase on this device — local data stays.';
+        }
+      }
+
+      function markSyncSuccess() {
+        sync.lastSyncAt = new Date().toISOString();
+        saveSyncMeta();
+        setSyncStatus('synced', `Rev ${state._rev || 0}`);
+      }
+
+      async function putCloudState(payload, opts = {}) {
+        if (!sync.enabled || !sync.hash) return false;
+        if (typeof fetch !== 'function') {
+          setSyncStatus('offline', 'Offline (fetch unavailable)');
           return false;
         }
+        if (!opts.keepalive) {
+          setSyncStatus('syncing', 'Uploading…');
+        }
+        try {
+          const res = await fetch(getSyncEndpointUrl(sync.hash), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            keepalive: Boolean(opts.keepalive)
+          });
+          if (!res.ok) {
+            setSyncStatus('error', `HTTP ${res.status}`);
+            return false;
+          }
+          sync.pendingPush = false;
+          markSyncSuccess();
+          return true;
+        } catch (err) {
+          setSyncStatus('offline', 'Offline — saved locally');
+          return false;
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (!sync.enabled || !sync.hash) return;
+        sync.pendingPush = true;
+        clearTimeout(sync.pushTimer);
+        sync.pushTimer = setTimeout(() => {
+          sync.pushTimer = null;
+          putCloudState(state);
+        }, SYNC_PUSH_DEBOUNCE_MS);
+      }
+
+      function flushPendingPush() {
+        if (!sync.enabled || !sync.hash || !sync.pushTimer) return;
+        clearTimeout(sync.pushTimer);
+        sync.pushTimer = null;
+        putCloudState(state, { keepalive: true });
+      }
+
+      function adoptCloudState(cloudState, opts = {}) {
+        state = cloudState;
+        saveLocalOnly(state);
+        draft = createDraftForToday();
+        editingWeightWeekKey = null;
+        if (selectedChartDate && !state.entries[selectedChartDate]) {
+          selectedChartDate = null;
+        }
+        renderAll();
+        if (!opts.silent) {
+          showToast('Synced latest data from cloud.');
+        }
+      }
+
+      async function pullFromCloud(opts = {}) {
+        if (!sync.enabled || !sync.hash) return false;
+        if (typeof fetch !== 'function') {
+          setSyncStatus('offline', 'Offline (fetch unavailable)');
+          return false;
+        }
+        const mySeq = ++sync.pullSeq;
+        const hashAtStart = sync.hash;
+        setSyncStatus('syncing', 'Checking cloud…');
+
+        let res;
+        try {
+          res = await fetch(getSyncEndpointUrl(hashAtStart), {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+          });
+        } catch (err) {
+          if (sync.pullSeq === mySeq && sync.enabled && sync.hash === hashAtStart) {
+            setSyncStatus('offline', 'Offline — using local data');
+          }
+          return false;
+        }
+
+        if (!sync.enabled || sync.hash !== hashAtStart || sync.pullSeq !== mySeq) {
+          return false;
+        }
+
+        if (!res.ok) {
+          setSyncStatus('error', `HTTP ${res.status}`);
+          return false;
+        }
+
+        let rawText;
+        try {
+          rawText = await res.text();
+        } catch (err) {
+          setSyncStatus('offline', 'Offline — could not read response');
+          return false;
+        }
+
+        const trimmed = rawText.trim();
+        if (trimmed === '' || trimmed === 'null') {
+          // No cloud state exists yet: upload this device's local state as _rev 1
+          state._rev = 1;
+          state._updatedAt = new Date().toISOString();
+          saveLocalOnly(state);
+          const pushed = await putCloudState(state);
+          if (pushed && (opts.isInitialEnable || opts.isManual)) {
+            showToast('Cloud sync enabled — local log uploaded (rev 1).');
+          }
+          return pushed;
+        }
+
+        let cloudRaw;
+        try {
+          cloudRaw = JSON.parse(trimmed);
+        } catch (parseErr) {
+          console.error('Corrupt synced data received; preserving raw backup:', parseErr);
+          backupCorruptRawData(rawText, 'cloud');
+          renderCorruptRecoveryUI();
+          setSyncStatus('error', 'Corrupt cloud data backed up');
+          return false;
+        }
+
+        if (!isValidStateObject(cloudRaw)) {
+          console.error('Invalid synced data structure; preserving raw backup.');
+          backupCorruptRawData(rawText, 'cloud');
+          renderCorruptRecoveryUI();
+          setSyncStatus('error', 'Corrupt cloud data backed up');
+          return false;
+        }
+
+        const cloudState = normalizeData(cloudRaw);
+        const cloudRev = Number.isInteger(cloudState._rev) ? cloudState._rev : 0;
+        const localRev = Number.isInteger(state._rev) ? state._rev : 0;
+
+        if (cloudRev > localRev) {
+          adoptCloudState(cloudState, { silent: Boolean(opts.isStartup) });
+          markSyncSuccess();
+          return true;
+        }
+
+        if (localRev > cloudRev) {
+          const pushed = await putCloudState(state);
+          if (pushed && opts.isManual) {
+            showToast('Uploaded newer local changes to cloud.');
+          }
+          return pushed;
+        }
+
+        // Equal _rev: apply content-hash tiebreak; if contents differ, cloud wins on load
+        const cloudHash = computeContentHash(cloudState);
+        const localHash = computeContentHash(state);
+        if (cloudHash !== localHash) {
+          adoptCloudState(cloudState, { silent: Boolean(opts.isStartup) });
+          markSyncSuccess();
+          return true;
+        }
+
+        markSyncSuccess();
+        if (opts.isManual || opts.isInitialEnable) {
+          showToast('Already up to date with cloud.');
+        }
+        return true;
+      }
+
+      function initSync() {
+        let pass = null;
+        try {
+          pass = localStorage.getItem(SYNC_PASS_KEY);
+        } catch (e) {}
+        if (!pass || pass.trim().length < SYNC_MIN_PASS_LEN) {
+          sync.enabled = false;
+          sync.hash = '';
+          sync.status = 'off';
+          sync.statusDetail = '';
+          sync.lastSyncAt = null;
+          renderSyncUI();
+          return;
+        }
+        loadSyncMeta();
+        sync.enabled = true;
+        sync.hash = deriveSyncHash(pass.trim());
+        renderSyncUI();
+        pullFromCloud({ isStartup: true });
+      }
+
+      function enableSyncFromForm(e) {
+        e.preventDefault();
+        const input = document.getElementById('syncPassphraseInput');
+        const pass = String(input.value || '').trim();
+        if (pass.length < SYNC_MIN_PASS_LEN) {
+          showToast(`Passphrase must be at least ${SYNC_MIN_PASS_LEN} characters.`, 'warn');
+          return;
+        }
+        // Clear input immediately so passphrase does not linger in DOM
+        input.value = '';
+        try {
+          localStorage.setItem(SYNC_PASS_KEY, pass);
+        } catch (err) {
+          showToast('Could not save passphrase on this device.', 'error');
+          return;
+        }
+        sync.enabled = true;
+        sync.hash = deriveSyncHash(pass);
+        sync.lastSyncAt = null;
+        saveSyncMeta();
+        renderSyncUI();
+        pullFromCloud({ isInitialEnable: true });
+      }
+
+      function disableSync() {
+        if (!confirm('Disable cloud sync on this device? The passphrase will be forgotten on this device and your local data will stay untouched.')) {
+          return;
+        }
+        clearTimeout(sync.pushTimer);
+        sync.pushTimer = null;
+        sync.pendingPush = false;
+        sync.pullSeq++;
+        sync.enabled = false;
+        sync.hash = '';
+        sync.status = 'off';
+        sync.statusDetail = '';
+        sync.lastSyncAt = null;
+        try {
+          localStorage.removeItem(SYNC_PASS_KEY);
+          localStorage.removeItem(SYNC_META_KEY);
+        } catch (e) {}
+        renderSyncUI();
+        showToast('Cloud sync disabled. Local data kept.');
       }
 
       // --- App State ---
@@ -3439,6 +4288,9 @@
         } else {
           lastExportEl.textContent = 'Last backup exported: Never';
         }
+
+        renderSyncUI();
+        renderCorruptRecoveryUI();
       }
 
       // --- Navigation ---
@@ -3841,6 +4693,7 @@
             const msg = `Restore backup with ${entryCount} check-in${entryCount === 1 ? '' : 's'}, ${shoeCount} shoe${shoeCount === 1 ? '' : 's'}, and ${weightCount} weekly weight${weightCount === 1 ? '' : 's'}?\n\nThis replaces your current data in ${STORAGE_KEY}.`;
             if (!confirm(msg)) return;
 
+            restored._rev = Math.max(restored._rev || 0, state._rev || 0);
             state = restored;
             if (saveData(state)) {
               draft = createDraftForToday();
@@ -3863,7 +4716,9 @@
       function resetAllData() {
         if (!confirm('Reset all check-ins, weekly weights, and restore default shoes? Make sure you have exported a JSON backup first.')) return;
         if (!confirm('Final confirmation: permanently erase all logged data on this device?')) return;
+        const prevRev = state._rev || 0;
         state = createDefaultData();
+        state._rev = prevRev;
         if (saveData(state)) {
           draft = createDraftForToday();
           editingWeightWeekKey = null;
@@ -3977,6 +4832,29 @@
         });
         document.getElementById('resetAllDataBtn').addEventListener('click', resetAllData);
 
+        // Cloud Sync controls
+        document.getElementById('enableSyncForm').addEventListener('submit', enableSyncFromForm);
+        document.getElementById('syncNowBtn').addEventListener('click', () => pullFromCloud({ isManual: true }));
+        document.getElementById('disableSyncBtn').addEventListener('click', disableSync);
+
+        // Corrupt-data backup actions
+        document.getElementById('corruptBannerDownloadBtn').addEventListener('click', () => downloadCorruptBackup());
+        document.getElementById('corruptBannerDismissBtn').addEventListener('click', dismissCorruptBanner);
+        document.getElementById('corruptCardDownloadBtn').addEventListener('click', () => downloadCorruptBackup());
+
+        // Online / offline & pending push flush
+        window.addEventListener('offline', () => {
+          if (sync.enabled) {
+            setSyncStatus('offline', 'Offline — using local data');
+          }
+        });
+        window.addEventListener('online', () => {
+          if (sync.enabled) {
+            pullFromCloud({ isStartup: true });
+          }
+        });
+        window.addEventListener('pagehide', flushPendingPush);
+
         // Escape key closes open modals
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
@@ -3987,7 +4865,9 @@
 
         // Check for midnight date rollover when returning to tab or periodically
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) {
+          if (document.hidden) {
+            flushPendingPush();
+          } else {
             const before = currentDateStr;
             checkMidnightRollover();
             if (currentDateStr !== before) {
@@ -4006,6 +4886,7 @@
 
       // Initialize
       bindEvents();
+      initSync();
       renderAll();
     })();
   </script>
